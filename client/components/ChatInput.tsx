@@ -1,5 +1,5 @@
 import { useState, useRef, forwardRef } from "react";
-import { ChevronDown, Sparkles, Paperclip, Mic } from "lucide-react";
+import { ChevronDown, Sparkles, Paperclip, Mic, Send } from "lucide-react";
 
 interface ChatInputProps {
   onSendMessage?: (message: string) => void;
@@ -88,6 +88,15 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         {/* Voice Button */}
         <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
           <Mic size={20} />
+        </button>
+
+        {/* Send Button */}
+        <button
+          onClick={handleSendMessage}
+          disabled={isLoading || !message.trim()}
+          className="p-2 text-[#666] hover:text-white disabled:text-[#444] disabled:cursor-not-allowed transition-colors flex-shrink-0"
+        >
+          <Send size={20} />
         </button>
       </div>
     );
