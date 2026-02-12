@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { GrokLogo, GrokIcon } from "@/components/GrokLogo";
 import { ChatInput } from "@/components/ChatInput";
 import { ActionButtons } from "@/components/ActionButtons";
+import { MessageContent } from "@/components/MessageContent";
 import { Lock } from "lucide-react";
 import { ChatResponse } from "@shared/api";
 
@@ -212,12 +213,12 @@ export default function Index() {
                     className={`max-w-2xl px-4 py-3 rounded-3xl ${
                       msg.role === "user"
                         ? "bg-[#1a1a1a] text-white border border-[#333]"
-                        : "bg-[#0a0a0a] text-[#e0e0e0]"
+                        : `bg-[#0a0a0a] text-[#e0e0e0] border border-[#333] ${
+                            msg.content ? "animate-ai-pulse" : ""
+                          }`
                     }`}
                   >
-                    <p className="text-sm md:text-base leading-relaxed">
-                      {msg.content}
-                    </p>
+                    <MessageContent content={msg.content} isAssistant={msg.role === "assistant"} />
                   </div>
                 </div>
               ))}

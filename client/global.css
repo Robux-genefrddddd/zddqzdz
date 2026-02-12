@@ -109,6 +109,22 @@ body {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+/* AI Response pulse effect */
+@keyframes ai-pulse {
+  0%, 100% {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 0 rgba(100, 200, 255, 0.1);
+  }
+  50% {
+    border-color: rgba(100, 200, 255, 0.3);
+    box-shadow: 0 0 15px 0 rgba(100, 200, 255, 0.15);
+  }
+}
+
+.animate-ai-pulse {
+  animation: ai-pulse 1.5s ease-in-out infinite;
+}
+
 /* Voice button animation */
 @keyframes voice-pulse {
   0%, 100% {
