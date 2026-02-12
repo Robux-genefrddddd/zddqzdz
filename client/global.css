@@ -109,19 +109,6 @@ body {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* AI Response blink effect */
-@keyframes ai-blink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-.animate-ai-pulse {
-  animation: ai-blink 1s ease-in-out infinite;
-}
 
 /* Voice button animation */
 @keyframes voice-pulse {

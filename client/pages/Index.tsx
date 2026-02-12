@@ -213,9 +213,7 @@ export default function Index() {
                     className={`max-w-2xl px-4 py-3 rounded-3xl ${
                       msg.role === "user"
                         ? "bg-[#1a1a1a] text-white border border-[#333]"
-                        : `bg-[#0a0a0a] text-[#e0e0e0] border border-[#333] ${
-                            msg.content ? "animate-ai-pulse" : ""
-                          }`
+                        : "bg-[#0a0a0a] text-[#e0e0e0] border border-[#333]"
                     }`}
                   >
                     <MessageContent content={msg.content} isAssistant={msg.role === "assistant"} />
