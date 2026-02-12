@@ -56,6 +56,15 @@ export default function Index() {
       content: userMessage,
     };
     setMessages((prev) => [...prev, userMsg]);
+
+    // Create empty assistant message that will be updated with typing effect
+    const assistantId = (Date.now() + 1).toString();
+    const emptyAssistantMsg: Message = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+    };
+    setMessages((prev) => [...prev, emptyAssistantMsg]);
     setIsLoading(true);
 
     try {
@@ -84,23 +93,37 @@ export default function Index() {
 
       const data: ChatResponse = await response.json();
 
-      // Add assistant message
-      const assistantMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: data.response,
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      // Typing effect: add text character by character
+      const fullResponse = data.response;
+      let currentText = "";
+
+      for (let i = 0; i < fullResponse.length; i++) {
+        currentText += fullResponse[i];
+
+        // Update message with current text
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantId
+              ? { ...msg, content: currentText }
+              : msg
+          )
+        );
+
+        // Small delay for typing effect
+        await new Promise((resolve) => setTimeout(resolve, 15));
+      }
     } catch (error) {
       console.error("Error sending message:", error);
 
       // Extract error message
-      const errorMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: error instanceof Error ? error.message : "Sorry, I encountered an error. Please try again.",
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      const errorContent = error instanceof Error ? error.message : "Sorry, I encountered an error. Please try again.";
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantId
+            ? { ...msg, content: errorContent }
+            : msg
+        )
+      );
     } finally {
       setIsLoading(false);
     }
