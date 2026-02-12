@@ -30,7 +30,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
     };
 
     return (
-      <div className="bg-[#0a0a0a] border border-[#222] rounded-3xl px-4 py-3 md:px-5 md:py-4 flex items-center gap-2 md:gap-3 w-full max-w-3xl">
+      <div className="bg-[#0a0a0a] border border-[#222] rounded-full px-4 py-3 md:px-5 md:py-4 flex items-center gap-2 md:gap-3 w-full max-w-3xl">
         {/* Attachment Button */}
         <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
           <Paperclip size={20} />
@@ -65,7 +65,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
                 className="fixed inset-0 z-40"
                 onClick={() => setShowModeDropdown(false)}
               />
-              <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-[#333] rounded-2xl shadow-lg z-50 w-48 overflow-hidden">
+              <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-[#333] rounded-3xl shadow-lg z-50 w-48 overflow-hidden">
                 {modes.map((m) => (
                   <button
                     key={m}

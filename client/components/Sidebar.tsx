@@ -63,7 +63,7 @@ export function Sidebar() {
     return (
       <button
         onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-50 p-2 bg-[#1a1a1a] rounded-lg border border-[#333] text-white hover:bg-[#252525] transition-colors"
+        className="fixed top-4 left-4 z-50 p-2 bg-[#1a1a1a] rounded-xl border border-[#333] text-white hover:bg-[#252525] transition-colors"
       >
         <Menu size={20} />
       </button>
@@ -97,7 +97,7 @@ export function Sidebar() {
           {isMobile && (
             <button
               onClick={() => setMobileOpen(false)}
-              className="p-1 text-[#666] hover:text-white transition-colors"
+              className="p-1 text-[#666] hover:text-white transition-colors rounded-lg"
             >
               <X size={20} />
             </button>
@@ -109,7 +109,7 @@ export function Sidebar() {
           {navItems.map((item) => (
             <button
               key={item.label}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
                 item.active
                   ? "bg-[#1a1a1a] text-white"
                   : "text-[#8a8a8a] hover:text-white hover:bg-[#141414]"
@@ -136,8 +136,8 @@ export function Sidebar() {
             <div className="pt-2 mt-4 border-t border-[#1a1a1a]">
               <button
                 onClick={() => setShowHistory(!showHistory)}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-lg hover:bg-[#141414]"
-              >
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414]"
+            >
                 <Clock size={18} />
                 <span className="font-medium">Historique</span>
                 <ChevronRight
@@ -158,7 +158,7 @@ export function Sidebar() {
                     {historyItems.slice(0, 1).map((item) => (
                       <button
                         key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded hover:bg-[#141414] transition-colors truncate"
+                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
                       >
                         {item.title}
                       </button>
@@ -173,7 +173,7 @@ export function Sidebar() {
                     {historyItems.slice(1, 8).map((item) => (
                       <button
                         key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded hover:bg-[#141414] transition-colors truncate"
+                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
                       >
                         {item.title}
                       </button>
@@ -188,14 +188,14 @@ export function Sidebar() {
                     {historyItems.slice(8).map((item) => (
                       <button
                         key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded hover:bg-[#141414] transition-colors truncate"
+                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
                       >
                         {item.title}
                       </button>
                     ))}
                   </div>
 
-                  <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded hover:bg-[#141414] transition-colors">
+                  <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors">
                     Tout voir
                   </button>
                 </div>
@@ -209,8 +209,8 @@ export function Sidebar() {
           <div className="p-3 border-t border-[#1a1a1a]">
             <button
               onClick={() => setCollapsed(!collapsed)}
-              className="w-full flex items-center justify-center p-2 text-[#555] hover:text-white hover:bg-[#141414] rounded-lg transition-colors"
-            >
+            className="w-full flex items-center justify-center p-2 text-[#555] hover:text-white hover:bg-[#141414] rounded-xl transition-colors"
+          >
               {collapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
             </button>
           </div>

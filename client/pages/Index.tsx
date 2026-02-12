@@ -164,7 +164,7 @@ export default function Index() {
                   }`}
                 >
                   <div
-                    className={`max-w-2xl px-4 py-3 rounded-2xl ${
+                    className={`max-w-2xl px-4 py-3 rounded-3xl ${
                       msg.role === "user"
                         ? "bg-[#1a1a1a] text-white border border-[#333]"
                         : "bg-[#0a0a0a] text-[#e0e0e0]"
@@ -178,7 +178,7 @@ export default function Index() {
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-[#0a0a0a] text-[#888] px-4 py-3 rounded-2xl">
+                  <div className="bg-[#0a0a0a] text-[#888] px-4 py-3 rounded-3xl">
                     <div className="flex gap-2">
                       <div className="w-2 h-2 bg-[#666] rounded-full animate-bounce" />
                       <div
