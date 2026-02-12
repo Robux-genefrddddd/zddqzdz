@@ -20,8 +20,8 @@ export const handleChat: RequestHandler = async (req, res) => {
     // Map VanIA modes to OpenRouter models
     const modelMap: Record<string, string> = {
       Auto: "arcee-ai/trinity-large-preview:free",
-      "VanIA Pro": "arcee-ai/trinity-large-preview:free",
-      "VanIA Basic": "arcee-ai/trinity-large-preview:free",
+      "VanIA Pro": "meta-llama/llama-2-70b-chat:free",
+      "VanIA Basic": "mistralai/mistral-7b-instruct:free",
     };
 
     const model = modelMap[mode] || modelMap["Auto"];
