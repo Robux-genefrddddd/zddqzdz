@@ -175,35 +175,41 @@ export default function Index() {
         <div className="flex-1 overflow-y-auto flex flex-col">
           {showWelcome && messages.length === 0 ? (
             // Welcome Screen
-            <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-6 md:py-8 relative">
-              {/* Logo - Centered */}
-              <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 flex flex-col items-center justify-between px-4 md:px-8 py-8 md:py-12">
+              {/* Top spacing */}
+              <div className="flex-1" />
+
+              {/* Center content */}
+              <div className="flex flex-col items-center gap-8 w-full">
+                {/* Logo - Centered */}
                 <GrokLogo size="large" />
+
+                {/* Chat Input on Welcome Screen */}
+                <div className="flex flex-col items-center gap-4 w-full max-w-2xl">
+                  <ChatInput
+                    ref={chatInputRef}
+                    onSendMessage={handleSendMessage}
+                    isLoading={isLoading}
+                  />
+
+                  {/* Action Buttons */}
+                  <ActionButtons />
+                </div>
               </div>
 
-              {/* Chat Input on Welcome Screen */}
-              <div className="flex flex-col items-center gap-3 w-full max-w-3xl mb-8">
-                <ChatInput
-                  ref={chatInputRef}
-                  onSendMessage={handleSendMessage}
-                  isLoading={isLoading}
-                />
-
-                {/* Action Buttons */}
-                <ActionButtons />
-              </div>
-
-              {/* Footer */}
-              <div className="text-center text-xs md:text-sm text-[#666]">
-                By messaging VanIA, you agree to our{" "}
-                <a href="#" className="text-white hover:underline">
-                  Terms
-                </a>{" "}
-                and{" "}
-                <a href="#" className="text-white hover:underline">
-                  Privacy Policy
-                </a>
-                .
+              {/* Bottom spacing and footer */}
+              <div className="flex-1 flex flex-col items-center justify-end">
+                <div className="text-center text-xs md:text-sm text-[#666]">
+                  By messaging VanIA, you agree to our{" "}
+                  <a href="#" className="text-white hover:underline">
+                    Terms
+                  </a>{" "}
+                  and{" "}
+                  <a href="#" className="text-white hover:underline">
+                    Privacy Policy
+                  </a>
+                  .
+                </div>
               </div>
             </div>
           ) : (
