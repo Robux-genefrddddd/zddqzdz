@@ -81,8 +81,10 @@ export default function Index() {
     setLastMessageTime(now);
 
     // Create new conversation if needed
-    if (!currentConversationId) {
-      setCurrentConversationId(Date.now().toString());
+    let conversationId = currentConversationId;
+    if (!conversationId) {
+      conversationId = Date.now().toString();
+      setCurrentConversationId(conversationId);
     }
 
     // Hide welcome screen once user sends first message
@@ -98,7 +100,19 @@ export default function Index() {
       role: "user",
       content: userMessage,
     };
-    setMessages((prev) => [...prev, userMsg]);
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+
+    // Save conversation immediately with user's first message
+    const title = userMessage.substring(0, 50).trim() + (userMessage.length > 50 ? "..." : "");
+    const conversation: Conversation = {
+      id: conversationId,
+      title,
+      messages: newMessages,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    saveConversation(conversation);
 
     // Create empty assistant message that will be updated with typing effect
     const assistantId = (Date.now() + 1).toString();

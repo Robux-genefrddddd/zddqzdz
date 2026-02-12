@@ -182,12 +182,12 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
           <div className="pt-2 mt-2 border-t border-[#1a1a1a] flex flex-col flex-1 overflow-hidden">
             <button
               onClick={() => setShowHistory(!showHistory)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414] mx-3 flex-shrink-0"
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#8a8a8a] hover:text-white transition-colors rounded-lg hover:bg-[#141414] flex-shrink-0"
             >
-              <Clock size={18} />
+              <Clock size={16} />
               <span className="font-medium">Historique</span>
               <ChevronRight
-                size={16}
+                size={14}
                 className={`ml-auto transition-transform ${
                   showHistory ? "rotate-90" : ""
                 }`}
