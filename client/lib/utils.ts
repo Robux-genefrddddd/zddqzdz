@@ -1,5 +1,17 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { db, auth } from "./firebase";
+import {
+  collection,
+  query,
+  where,
+  orderBy,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+} from "firebase/firestore";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -19,39 +31,80 @@ export interface Conversation {
   updatedAt: number;
 }
 
-const STORAGE_KEY = "vania_conversations";
-
-export function getConversations(): Conversation[] {
+export async function getConversations(): Promise<Conversation[]> {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch {
+    const user = auth.currentUser;
+    if (!user) return [];
+
+    const q = query(
+      collection(db, "conversations"),
+      where("userId", "==", user.uid),
+      orderBy("updatedAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    } as Conversation));
+  } catch (error) {
+    console.error("Failed to get conversations:", error);
     return [];
   }
 }
 
-export function saveConversation(conversation: Conversation): void {
+export async function saveConversation(conversation: Conversation): Promise<void> {
   try {
-    const conversations = getConversations();
-    const index = conversations.findIndex((c) => c.id === conversation.id);
-    if (index >= 0) {
-      conversations[index] = conversation;
-    } else {
-      conversations.unshift(conversation);
-    }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
-  } catch {
-    console.error("Failed to save conversation");
+    const user = auth.currentUser;
+    if (!user) throw new Error("User not authenticated");
+
+    const conversationRef = doc(db, "conversations", conversation.id);
+    await setDoc(conversationRef, {
+      ...conversation,
+      userId: user.uid,
+      updatedAt: Date.now(),
+    });
+  } catch (error) {
+    console.error("Failed to save conversation:", error);
   }
 }
 
-export function deleteConversation(id: string): void {
+export async function deleteConversation(id: string): Promise<void> {
   try {
-    const conversations = getConversations();
-    const filtered = conversations.filter((c) => c.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-  } catch {
-    console.error("Failed to delete conversation");
+    const user = auth.currentUser;
+    if (!user) throw new Error("User not authenticated");
+
+    await deleteDoc(doc(db, "conversations", id));
+  } catch (error) {
+    console.error("Failed to delete conversation:", error);
+  }
+}
+
+export function subscribeToConversations(
+  callback: (conversations: Conversation[]) => void
+): () => void {
+  try {
+    const user = auth.currentUser;
+    if (!user) return () => {};
+
+    const q = query(
+      collection(db, "conversations"),
+      where("userId", "==", user.uid),
+      orderBy("updatedAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const conversations = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      } as Conversation));
+      callback(conversations);
+    });
+
+    return unsubscribe;
+  } catch (error) {
+    console.error("Failed to subscribe to conversations:", error);
+    return () => {};
   }
 }
 

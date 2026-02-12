@@ -7,6 +7,8 @@ import { MessageContent } from "@/components/MessageContent";
 import { Lock } from "lucide-react";
 import { ChatResponse } from "@shared/api";
 import { Message, saveConversation, getConversationTitle, Conversation } from "@/lib/utils";
+import { auth } from "@/lib/firebase";
+import { signInAnonymously } from "firebase/auth";
 
 export default function Index() {
   const [isPrivate, setIsPrivate] = useState(true);
@@ -16,17 +18,35 @@ export default function Index() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastMessageTime, setLastMessageTime] = useState(0);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
+
+  // Initialize Firebase Authentication
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+        setIsAuthReady(true);
+      } catch (error) {
+        console.error("Authentication error:", error);
+        setErrorMessage("Failed to initialize authentication. Please refresh.");
+      }
+    };
+
+    initAuth();
+  }, []);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Save conversation to localStorage
+  // Save conversation to Firestore
   useEffect(() => {
-    if (currentConversationId && messages.length > 0) {
+    if (currentConversationId && messages.length > 0 && isAuthReady) {
       const conversation: Conversation = {
         id: currentConversationId,
         title: getConversationTitle(messages),
@@ -36,7 +56,7 @@ export default function Index() {
       };
       saveConversation(conversation);
     }
-  }, [messages, currentConversationId]);
+  }, [messages, currentConversationId, isAuthReady]);
 
   // Keyboard shortcut for Ctrl+K to focus input
   useEffect(() => {
@@ -112,7 +132,7 @@ export default function Index() {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    saveConversation(conversation);
+    await saveConversation(conversation);
 
     // Create empty assistant message that will be updated with typing effect
     const assistantId = (Date.now() + 1).toString();
@@ -192,6 +212,17 @@ export default function Index() {
       setIsLoading(false);
     }
   };
+
+  if (!isAuthReady) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-black">
+        <div className="text-center">
+          <GrokLogo size="large" />
+          <p className="text-[#666] mt-4">Initializing...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-black text-white overflow-hidden">

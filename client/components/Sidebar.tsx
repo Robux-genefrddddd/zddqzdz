@@ -13,7 +13,8 @@ import {
   X,
   Plus,
 } from "lucide-react";
-import { Conversation, getConversations, formatDate } from "@/lib/utils";
+import { Conversation, subscribeToConversations, formatDate } from "@/lib/utils";
+import { auth } from "@/lib/firebase";
 
 interface SidebarProps {
   onLoadConversation: (conversation: Conversation) => void;
@@ -38,10 +39,18 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
   const [searchQuery, setSearchQuery] = useState("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
 
-  // Load conversations from localStorage
+  // Subscribe to conversations from Firestore
   useEffect(() => {
-    const saved = getConversations();
-    setConversations(saved);
+    if (!auth.currentUser) {
+      // User not authenticated yet
+      return;
+    }
+
+    const unsubscribe = subscribeToConversations((convs) => {
+      setConversations(convs);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
