@@ -1,23 +1,24 @@
 import { useState, useRef, forwardRef } from "react";
-import { ChevronDown, Sparkles, Paperclip, Mic } from "lucide-react";
+import { ChevronDown, Sparkles, Paperclip, Mic, Send } from "lucide-react";
 
 interface ChatInputProps {
-  onSendMessage?: (message: string) => void;
+  onSendMessage?: (message: string, mode: string) => void;
   isLoading?: boolean;
+  onModeChange?: (mode: string) => void;
 }
 
 export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
-  ({ onSendMessage, isLoading = false }, ref) => {
+  ({ onSendMessage, isLoading = false, onModeChange }, ref) => {
     const [message, setMessage] = useState("");
-    const [mode, setMode] = useState("Automatique");
+    const [mode, setMode] = useState("Auto");
     const [showModeDropdown, setShowModeDropdown] = useState(false);
     const textInputRef = useRef<HTMLInputElement>(null);
 
-    const modes = ["Automatique", "Grok 2", "Grok 2 mini", "Grok 3"];
+    const modes = ["Auto", "VanIA Pro", "VanIA Basic"];
 
     const handleSendMessage = () => {
       if (message.trim()) {
-        onSendMessage?.(message);
+        onSendMessage?.(message, mode);
         setMessage("");
       }
     };
@@ -30,10 +31,10 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
     };
 
     return (
-      <div className="bg-[#0a0a0a] border border-[#222] rounded-full px-4 py-3 md:px-5 md:py-4 flex items-center gap-2 md:gap-3 w-full max-w-3xl">
+      <div className="bg-[#0a0a0a] border border-[#222] rounded-full px-3 py-2 md:px-4 md:py-2.5 flex items-center gap-1.5 md:gap-2 w-full max-w-3xl">
         {/* Attachment Button */}
-        <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
-          <Paperclip size={20} />
+        <button className="p-1.5 text-[#666] hover:text-white transition-colors flex-shrink-0">
+          <Paperclip size={16} />
         </button>
 
         {/* Input */}
@@ -44,7 +45,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Que voulez-vous savoir ?"
-          className="flex-1 bg-transparent border-none outline-none text-white placeholder-[#666] text-sm md:text-base"
+          className="flex-1 bg-transparent border-none outline-none text-white placeholder-[#666] text-xs md:text-sm"
           disabled={isLoading}
         />
 
@@ -52,11 +53,11 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         <div className="relative">
           <button
             onClick={() => setShowModeDropdown(!showModeDropdown)}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs md:text-sm text-[#999] hover:text-white transition-colors rounded-full hover:bg-[#222] flex-shrink-0"
+            className="flex items-center gap-1 px-2 py-1 text-xs text-[#999] hover:text-white transition-colors rounded-full hover:bg-[#222] flex-shrink-0"
           >
-            <Sparkles size={16} />
+            <Sparkles size={14} />
             {mode}
-            <ChevronDown size={14} />
+            <ChevronDown size={12} />
           </button>
 
           {showModeDropdown && (
@@ -70,10 +71,13 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
                   <button
                     key={m}
                     onClick={() => {
-                      setMode(m);
+                      if (mode !== m) {
+                        setMode(m);
+                        onModeChange?.(m);
+                      }
                       setShowModeDropdown(false);
                     }}
-                    className={`w-full px-4 py-3 text-left text-sm hover:bg-[#252525] transition-colors ${
+                    className={`w-full px-4 py-2 text-left text-xs hover:bg-[#252525] transition-colors ${
                       mode === m ? "text-white bg-[#252525]" : "text-[#888]"
                     }`}
                   >
@@ -86,8 +90,17 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         </div>
 
         {/* Voice Button */}
-        <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
-          <Mic size={20} />
+        <button className="p-1.5 text-[#666] hover:text-white transition-colors flex-shrink-0">
+          <Mic size={16} />
+        </button>
+
+        {/* Send Button */}
+        <button
+          onClick={handleSendMessage}
+          disabled={isLoading || !message.trim()}
+          className="p-1.5 text-[#666] hover:text-white disabled:text-[#444] disabled:cursor-not-allowed transition-colors flex-shrink-0"
+        >
+          <Send size={16} />
         </button>
       </div>
     );

@@ -11,26 +11,18 @@ import {
   ChevronRight,
   Menu,
   X,
+  Plus,
+  Edit2,
+  Trash2,
 } from "lucide-react";
+import { Conversation, subscribeToConversations, formatDate, deleteConversation, saveConversation } from "@/lib/utils";
+import { auth } from "@/lib/firebase";
 
-interface HistoryItem {
-  id: string;
-  title: string;
-  date: string;
+interface SidebarProps {
+  onLoadConversation: (conversation: Conversation) => void;
+  onNewChat: () => void;
+  currentConversationId: string | null;
 }
-
-const historyItems: HistoryItem[] = [
-  { id: "1", title: "Achat comptes Roblox veri...", date: "Hier" },
-  { id: "2", title: "L'affaire Epstein : ton avis ?", date: "Cette semaine" },
-  { id: "3", title: "L'affaire Epstein : faits et pr...", date: "Cette semaine" },
-  { id: "4", title: "Meilleur Cheat Lethal Comp...", date: "Cette semaine" },
-  { id: "5", title: "Nitro 1 an pas cher volé ou...", date: "Cette semaine" },
-  { id: "6", title: "Threaded Obfuscator Leaks...", date: "Cette semaine" },
-  { id: "7", title: "Vente accès ChatGPT Plus...", date: "Cette semaine" },
-  { id: "8", title: "Sea of Thieves 2025 : Clé...", date: "Cette semaine" },
-  { id: "9", title: "Fake Codite Premium Sideb...", date: "February" },
-  { id: "10", title: "Popular MySellAuth Cheat...", date: "February" },
-];
 
 const navItems = [
   { icon: Search, label: "Rechercher", shortcut: "Ctrl+K" },
@@ -40,13 +32,31 @@ const navItems = [
   { icon: FolderOpen, label: "Projets" },
 ];
 
-export function Sidebar() {
+export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [showHistory, setShowHistory] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [renameModal, setRenameModal] = useState<{ id: string; title: string } | null>(null);
+  const [deleteModal, setDeleteModal] = useState<{ id: string; title: string } | null>(null);
+  const [newTitle, setNewTitle] = useState("");
+
+  // Subscribe to conversations from Firestore
+  useEffect(() => {
+    if (!auth.currentUser) {
+      // User not authenticated yet
+      return;
+    }
+
+    const unsubscribe = subscribeToConversations((convs) => {
+      setConversations(convs);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -59,6 +69,28 @@ export function Sidebar() {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  const handleRename = async () => {
+    if (!renameModal || !newTitle.trim()) return;
+
+    const conv = conversations.find((c) => c.id === renameModal.id);
+    if (!conv) return;
+
+    // Update the conversation with new title
+    await saveConversation({
+      ...conv,
+      title: newTitle.trim(),
+    });
+
+    setRenameModal(null);
+    setNewTitle("");
+  };
+
+  const handleDelete = async () => {
+    if (!deleteModal) return;
+    await deleteConversation(deleteModal.id);
+    setDeleteModal(null);
+  };
 
   // Mobile menu button (rendered outside sidebar for mobile)
   if (isMobile && !mobileOpen) {
@@ -121,9 +153,9 @@ export function Sidebar() {
           isMobile
             ? "fixed left-0 top-0 h-screen z-50 transition-all"
             : "relative"
-        } w-64 bg-[#0a0a0a] border-r border-[#1a1a1a] flex flex-col ${
-          collapsed && !isMobile ? "w-20" : ""
-        } transition-all duration-300`}
+        } ${
+          collapsed && !isMobile ? "w-20" : "w-64"
+        } bg-[#0a0a0a] border-r border-[#1a1a1a] flex flex-col transition-all duration-300`}
       >
         {/* Header with Logo and Close button for mobile */}
         <div className="p-4 border-b border-[#1a1a1a] flex items-center justify-between">
@@ -140,8 +172,20 @@ export function Sidebar() {
           )}
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-2">
+        {/* Navigation - Static */}
+        <nav className="p-3 space-y-2">
+          {!collapsed && (
+            <button
+              onClick={() => {
+                onNewChat();
+                setMobileOpen(false);
+              }}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white bg-[#1a1a1a] border border-[#333] hover:bg-[#252525] transition-colors"
+            >
+              <Plus size={20} />
+              <span className="text-sm font-medium">Nouvelle conversation</span>
+            </button>
+          )}
           {navItems.map((item) => (
           <button
             key={item.label}
@@ -167,79 +211,105 @@ export function Sidebar() {
               )}
             </button>
           ))}
-
-          {/* History Section */}
-          {!collapsed && (
-            <div className="pt-2 mt-4 border-t border-[#1a1a1a]">
-              <button
-                onClick={() => setShowHistory(!showHistory)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414]"
-            >
-                <Clock size={18} />
-                <span className="font-medium">Historique</span>
-                <ChevronRight
-                  size={16}
-                  className={`ml-auto transition-transform ${
-                    showHistory ? "rotate-90" : ""
-                  }`}
-                />
-              </button>
-
-              {showHistory && (
-                <div className="mt-2 space-y-3 px-2">
-                  {/* Hier */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      Hier
-                    </div>
-                    {historyItems.slice(0, 1).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Cette semaine */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      Cette semaine
-                    </div>
-                    {historyItems.slice(1, 8).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* February */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      February
-                    </div>
-                    {historyItems.slice(8).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors">
-                    Tout voir
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
         </nav>
+
+        {/* History Section */}
+        {!collapsed && (
+          <div className="pt-2 mt-2 border-t border-[#1a1a1a] flex flex-col flex-1 overflow-hidden">
+            <button
+              onClick={() => setShowHistory(!showHistory)}
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#8a8a8a] hover:text-white transition-colors rounded-lg hover:bg-[#141414] flex-shrink-0"
+            >
+              <Clock size={16} />
+              <span className="font-medium">Historique</span>
+              <ChevronRight
+                size={14}
+                className={`ml-auto transition-transform ${
+                  showHistory ? "rotate-90" : ""
+                }`}
+              />
+            </button>
+
+            {/* History List - Scrollable */}
+            {showHistory && conversations.length > 0 && (
+              <div className="flex-1 overflow-y-auto px-3 space-y-3 py-3">
+                {/* Group conversations by date */}
+                {(() => {
+                  const grouped: Record<string, Conversation[]> = {};
+                  conversations.forEach((conv) => {
+                    const date = formatDate(conv.updatedAt);
+                    if (!grouped[date]) grouped[date] = [];
+                    grouped[date].push(conv);
+                  });
+
+                  const dateOrder = ["Aujourd'hui", "Hier", "Cette semaine", "Ce mois", "Plus tôt"];
+                  return dateOrder.map((date) => {
+                    if (!grouped[date] || grouped[date].length === 0) return null;
+                    return (
+                      <div key={date}>
+                        <div className="text-xs font-semibold text-[#555] px-2 py-1">
+                          {date}
+                        </div>
+                        {grouped[date].map((conv) => (
+                          <div
+                            key={conv.id}
+                            className={`group flex items-center gap-2 p-2 rounded-lg transition-colors ${
+                              currentConversationId === conv.id
+                                ? "bg-[#1a1a1a] text-white"
+                                : "text-[#888] hover:text-white hover:bg-[#141414]"
+                            }`}
+                          >
+                            <button
+                              onClick={() => {
+                                onLoadConversation(conv);
+                                setMobileOpen(false);
+                              }}
+                              className="flex-1 text-left text-xs truncate hover:opacity-80"
+                            >
+                              {conv.title}
+                            </button>
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setRenameModal({ id: conv.id, title: conv.title });
+                                  setNewTitle(conv.title);
+                                }}
+                                className="p-1 hover:bg-[#1a1a1a] rounded text-[#666] hover:text-white transition-colors"
+                                title="Rename"
+                              >
+                                <Edit2 size={14} />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteModal({ id: conv.id, title: conv.title });
+                                }}
+                                className="p-1 hover:bg-red-500/20 rounded text-[#666] hover:text-red-400 transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )}
+
+            {/* Empty state */}
+            {showHistory && conversations.length === 0 && (
+              <div className="flex-1 flex items-center justify-center px-4">
+                <p className="text-xs text-[#555] text-center">
+                  Aucune conversation. Créez-en une nouvelle!
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Collapse Button */}
         {!isMobile && (
@@ -253,6 +323,79 @@ export function Sidebar() {
           </div>
         )}
       </div>
+
+      {/* Rename Modal */}
+      {renameModal && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setRenameModal(null)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-white font-semibold mb-4">Rename conversation</h3>
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="New name..."
+              className="w-full bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white placeholder-[#666] outline-none focus:border-[#555] transition-colors mb-4"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleRename();
+                if (e.key === "Escape") setRenameModal(null);
+              }}
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRenameModal(null)}
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRename}
+                className="flex-1 bg-white hover:bg-[#e0e0e0] text-black py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Rename
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteModal && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setDeleteModal(null)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-white font-semibold mb-2">Delete conversation?</h3>
+            <p className="text-[#888] text-sm mb-6">
+              Are you sure you want to delete "{deleteModal.title}"? This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteModal(null)}
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
