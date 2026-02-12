@@ -12,8 +12,8 @@ export const handleChat: RequestHandler = async (req, res) => {
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      console.error("OPENROUTER_API_KEY environment variable is not set");
-      res.status(500).json({ error: "Server not configured: OpenRouter API key missing" });
+      console.error("API key not configured");
+      res.status(500).json({ error: "server-not-configured" });
       return;
     }
 
@@ -52,23 +52,25 @@ export const handleChat: RequestHandler = async (req, res) => {
         }),
       });
     } catch (fetchError) {
-      console.error("Fetch error calling OpenRouter API:", fetchError);
-      res.status(500).json({ error: "Failed to connect to AI service. Please try again." });
+      console.error("Connection error:", fetchError);
+      res.status(500).json({ error: "connection-failed" });
       return;
     }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const errorMessage = (errorData as any)?.error?.message || `API Error: ${response.status}`;
-      console.error("OpenRouter API error:", response.status, errorMessage);
+      const rawError = (errorData as any)?.error?.message || `Error: ${response.status}`;
+      console.error("API error:", response.status, rawError);
 
-      // Return more informative error messages
+      // Return user-friendly error messages (hide technical details)
       if (response.status === 429) {
-        res.status(500).json({ error: "OpenRouter service is rate-limited. Please try again in a moment." });
+        res.status(500).json({ error: "rate-limited" });
       } else if (response.status === 401) {
-        res.status(500).json({ error: "Invalid OpenRouter API key" });
+        res.status(500).json({ error: "authentication-failed" });
+      } else if (response.status === 500) {
+        res.status(500).json({ error: "temporarily-unavailable" });
       } else {
-        res.status(500).json({ error: errorMessage });
+        res.status(500).json({ error: "service-error" });
       }
       return;
     }
@@ -84,11 +86,6 @@ export const handleChat: RequestHandler = async (req, res) => {
     res.json(result);
   } catch (error) {
     console.error("Chat error:", error);
-
-    if (error instanceof Error) {
-      res.status(500).json({ error: error.message || "Failed to process message" });
-    } else {
-      res.status(500).json({ error: "Failed to process message" });
-    }
+    res.status(500).json({ error: "process-error" });
   }
 };

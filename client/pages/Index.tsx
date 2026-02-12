@@ -17,6 +17,8 @@ export default function Index() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [lastMessageTime, setLastMessageTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,10 +46,20 @@ export default function Index() {
   const handleSendMessage = async (userMessage: string, mode: string) => {
     if (!userMessage.trim()) return;
 
+    // Rate limiting: prevent spam (1 message per 1 second)
+    const now = Date.now();
+    if (now - lastMessageTime < 1000) {
+      setErrorMessage("Please wait a moment before sending another message.");
+      return;
+    }
+    setLastMessageTime(now);
+
     // Hide welcome screen once user sends first message
     if (showWelcome) {
       setShowWelcome(false);
     }
+
+    setErrorMessage(null);
 
     // Add user message
     const userMsg: Message = {
@@ -79,16 +91,24 @@ export default function Index() {
         }),
       });
 
-      let errorMessage = "Sorry, I encountered an error. Please try again.";
+      let errorMsg = "Service temporarily unavailable. Please try again.";
 
       if (!response.ok) {
         try {
           const errorData = await response.json();
-          errorMessage = errorData.error || errorMessage;
+          let rawError = errorData.error || errorMsg;
+          // Hide technical details and OpenRouter references
+          if (rawError.includes("rate-limited")) {
+            errorMsg = "The AI service is busy. Please wait a moment and try again.";
+          } else if (rawError.includes("temporarily")) {
+            errorMsg = "Service temporarily unavailable. Please try again.";
+          } else {
+            errorMsg = "Something went wrong. Please try again.";
+          }
         } catch {
-          errorMessage = `Server error (${response.status}). Please try again.`;
+          errorMsg = "Connection error. Please try again.";
         }
-        throw new Error(errorMessage);
+        throw new Error(errorMsg);
       }
 
       const data: ChatResponse = await response.json();
@@ -115,15 +135,12 @@ export default function Index() {
     } catch (error) {
       console.error("Error sending message:", error);
 
-      // Extract error message
-      const errorContent = error instanceof Error ? error.message : "Sorry, I encountered an error. Please try again.";
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === assistantId
-            ? { ...msg, content: errorContent }
-            : msg
-        )
-      );
+      // Remove the empty assistant message on error
+      setMessages((prev) => prev.filter((msg) => msg.id !== assistantId));
+
+      // Show error in modal instead
+      const errorContent = error instanceof Error ? error.message : "Something went wrong. Please try again.";
+      setErrorMessage(errorContent);
     } finally {
       setIsLoading(false);
     }
@@ -204,26 +221,6 @@ export default function Index() {
                   </div>
                 </div>
               ))}
-              {isLoading && (
-                <div className="flex gap-3 justify-start">
-                  <div className="flex-shrink-0 w-6 h-6 mt-1">
-                    <GrokIcon className="w-6 h-6 text-[#666]" />
-                  </div>
-                  <div className="bg-[#0a0a0a] text-[#888] px-4 py-3 rounded-3xl">
-                    <div className="flex gap-2">
-                      <div className="w-2 h-2 bg-[#666] rounded-full animate-bounce" />
-                      <div
-                        className="w-2 h-2 bg-[#666] rounded-full animate-bounce"
-                        style={{ animationDelay: "0.1s" }}
-                      />
-                      <div
-                        className="w-2 h-2 bg-[#666] rounded-full animate-bounce"
-                        style={{ animationDelay: "0.2s" }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
               <div ref={messagesEndRef} />
             </div>
           )}
@@ -241,6 +238,22 @@ export default function Index() {
           {showWelcome && messages.length === 0 && <ActionButtons />}
         </div>
       </div>
+
+      {/* Error Modal */}
+      {errorMessage && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 max-w-sm w-full">
+            <h3 className="text-white font-semibold mb-3">Oops!</h3>
+            <p className="text-[#e0e0e0] text-sm mb-6">{errorMessage}</p>
+            <button
+              onClick={() => setErrorMessage(null)}
+              className="w-full bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
