@@ -25,15 +25,15 @@ export function ActionButtons() {
   ];
 
   return (
-    <div className="flex flex-wrap justify-center gap-3 px-4 py-6 md:px-8 md:py-8">
+    <div className="flex flex-wrap justify-center gap-2 md:gap-3">
       {buttons.map((button, idx) => (
         <button
           key={idx}
           onClick={button.onClick}
-          className="flex flex-col items-center gap-2 p-3 md:p-4 rounded-2xl border border-[#333] bg-[#0a0a0a] hover:bg-[#1a1a1a] transition-all duration-200 text-center hover:border-[#555]"
+          className="flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 rounded-2xl border border-[#333] bg-[#0a0a0a] hover:bg-[#1a1a1a] transition-all duration-200 hover:border-[#555]"
         >
-          <div className="text-2xl md:text-3xl">{button.icon}</div>
-          <span className="text-xs md:text-sm text-[#999] font-medium">
+          <div className="text-lg md:text-xl">{button.icon}</div>
+          <span className="text-xs md:text-sm text-[#999] font-medium whitespace-nowrap">
             {button.label}
           </span>
         </button>

@@ -104,39 +104,37 @@ export default function Index() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 md:px-8 py-4 border-b border-[#1a1a1a]">
-          <div className="invisible">Privacy toggle</div>
+        <div className="flex items-center justify-end px-4 md:px-8 py-4 border-b border-[#1a1a1a]">
           <button
             onClick={() => setIsPrivate(!isPrivate)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
               isPrivate
                 ? "text-white bg-[#1a1a1a] border border-[#333] hover:border-[#444]"
-                : "text-[#888] hover:text-white hover:bg-[#1a1a1a]"
+                : "text-white bg-[#1a1a1a] border border-[#333] hover:border-[#444]"
             }`}
           >
             <Lock size={16} />
-            Privé
+            {isPrivate ? "Privé" : "Public"}
           </button>
-          <div className="invisible">Placeholder</div>
         </div>
 
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto flex flex-col">
           {showWelcome && messages.length === 0 ? (
             // Welcome Screen
-            <div className="flex-1 flex flex-col items-center justify-between px-4 md:px-8 py-6 md:py-8">
+            <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-6 md:py-8 relative">
               {/* Logo and Title */}
-              <div className="flex-1 flex items-center justify-center">
+              <div className="mb-12 md:mb-16">
                 <GrokLogo size="large" />
               </div>
 
-              {/* Action Buttons */}
-              <div className="w-full max-w-3xl">
+              {/* Action Buttons - Absolute positioned */}
+              <div className="absolute bottom-32 md:bottom-40 left-0 right-0 flex justify-center">
                 <ActionButtons />
               </div>
 
               {/* Footer */}
-              <div className="text-center text-xs md:text-sm text-[#666] mb-8">
+              <div className="absolute bottom-4 md:bottom-6 left-0 right-0 text-center text-xs md:text-sm text-[#666]">
                 By messaging Grok, you agree to our{" "}
                 <a href="#" className="text-white hover:underline">
                   Terms
