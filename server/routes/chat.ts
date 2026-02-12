@@ -12,7 +12,8 @@ export const handleChat: RequestHandler = async (req, res) => {
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      res.status(500).json({ error: "OpenRouter API key not configured" });
+      console.error("OPENROUTER_API_KEY environment variable is not set");
+      res.status(500).json({ error: "Server not configured: OpenRouter API key missing" });
       return;
     }
 
@@ -26,24 +27,31 @@ export const handleChat: RequestHandler = async (req, res) => {
     const model = modelMap[mode] || modelMap["Auto"];
 
     // Call OpenRouter API directly using fetch
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://example.com",
-        "X-Title": "VanIA Chat",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          {
-            role: "user",
-            content: message,
-          },
-        ],
-      }),
-    });
+    let response;
+    try {
+      response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "HTTP-Referer": "https://example.com",
+          "X-Title": "VanIA Chat",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: "user",
+              content: message,
+            },
+          ],
+        }),
+      });
+    } catch (fetchError) {
+      console.error("Fetch error calling OpenRouter API:", fetchError);
+      res.status(500).json({ error: "Failed to connect to AI service. Please try again." });
+      return;
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
