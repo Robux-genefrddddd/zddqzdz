@@ -41,7 +41,7 @@ export default function Index() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const handleSendMessage = async (userMessage: string) => {
+  const handleSendMessage = async (userMessage: string, mode: string) => {
     if (!userMessage.trim()) return;
 
     // Hide welcome screen once user sends first message
@@ -66,6 +66,7 @@ export default function Index() {
         },
         body: JSON.stringify({
           message: userMessage,
+          mode,
         }),
       });
 

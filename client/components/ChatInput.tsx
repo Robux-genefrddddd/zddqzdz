@@ -2,7 +2,7 @@ import { useState, useRef, forwardRef } from "react";
 import { ChevronDown, Sparkles, Paperclip, Mic, Send } from "lucide-react";
 
 interface ChatInputProps {
-  onSendMessage?: (message: string) => void;
+  onSendMessage?: (message: string, mode: string) => void;
   isLoading?: boolean;
 }
 
@@ -17,7 +17,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
 
     const handleSendMessage = () => {
       if (message.trim()) {
-        onSendMessage?.(message);
+        onSendMessage?.(message, mode);
         setMessage("");
       }
     };
