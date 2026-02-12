@@ -140,8 +140,8 @@ export function Sidebar() {
           )}
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-2">
+        {/* Navigation - Static */}
+        <nav className="p-3 space-y-2">
           {navItems.map((item) => (
           <button
             key={item.label}
@@ -167,14 +167,16 @@ export function Sidebar() {
               )}
             </button>
           ))}
+        </nav>
 
-          {/* History Section */}
-          {!collapsed && (
-            <div className="pt-2 mt-4 border-t border-[#1a1a1a]">
+        {/* History Section - Scrollable */}
+        {!collapsed && (
+          <div className="flex-1 overflow-y-auto border-t border-[#1a1a1a]">
+            <div className="p-3">
               <button
                 onClick={() => setShowHistory(!showHistory)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414]"
-            >
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414]"
+              >
                 <Clock size={18} />
                 <span className="font-medium">Historique</span>
                 <ChevronRight
@@ -238,8 +240,8 @@ export function Sidebar() {
                 </div>
               )}
             </div>
-          )}
-        </nav>
+          </div>
+        )}
 
         {/* Collapse Button */}
         {!isMobile && (
