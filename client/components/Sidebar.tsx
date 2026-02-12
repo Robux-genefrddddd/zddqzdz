@@ -12,8 +12,10 @@ import {
   Menu,
   X,
   Plus,
+  Edit2,
+  Trash2,
 } from "lucide-react";
-import { Conversation, subscribeToConversations, formatDate } from "@/lib/utils";
+import { Conversation, subscribeToConversations, formatDate, deleteConversation, saveConversation } from "@/lib/utils";
 import { auth } from "@/lib/firebase";
 
 interface SidebarProps {
@@ -38,6 +40,9 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [renameModal, setRenameModal] = useState<{ id: string; title: string } | null>(null);
+  const [deleteModal, setDeleteModal] = useState<{ id: string; title: string } | null>(null);
+  const [newTitle, setNewTitle] = useState("");
 
   // Subscribe to conversations from Firestore
   useEffect(() => {
@@ -64,6 +69,28 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  const handleRename = async () => {
+    if (!renameModal || !newTitle.trim()) return;
+
+    const conv = conversations.find((c) => c.id === renameModal.id);
+    if (!conv) return;
+
+    // Update the conversation with new title
+    await saveConversation({
+      ...conv,
+      title: newTitle.trim(),
+    });
+
+    setRenameModal(null);
+    setNewTitle("");
+  };
+
+  const handleDelete = async () => {
+    if (!deleteModal) return;
+    await deleteConversation(deleteModal.id);
+    setDeleteModal(null);
+  };
 
   // Mobile menu button (rendered outside sidebar for mobile)
   if (isMobile && !mobileOpen) {
@@ -224,20 +251,47 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
                           {date}
                         </div>
                         {grouped[date].map((conv) => (
-                          <button
+                          <div
                             key={conv.id}
-                            onClick={() => {
-                              onLoadConversation(conv);
-                              setMobileOpen(false);
-                            }}
-                            className={`w-full text-left text-xs p-2 rounded-lg transition-colors truncate ${
+                            className={`group flex items-center gap-2 p-2 rounded-lg transition-colors ${
                               currentConversationId === conv.id
                                 ? "bg-[#1a1a1a] text-white"
                                 : "text-[#888] hover:text-white hover:bg-[#141414]"
                             }`}
                           >
-                            {conv.title}
-                          </button>
+                            <button
+                              onClick={() => {
+                                onLoadConversation(conv);
+                                setMobileOpen(false);
+                              }}
+                              className="flex-1 text-left text-xs truncate hover:opacity-80"
+                            >
+                              {conv.title}
+                            </button>
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setRenameModal({ id: conv.id, title: conv.title });
+                                  setNewTitle(conv.title);
+                                }}
+                                className="p-1 hover:bg-[#1a1a1a] rounded text-[#666] hover:text-white transition-colors"
+                                title="Rename"
+                              >
+                                <Edit2 size={14} />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteModal({ id: conv.id, title: conv.title });
+                                }}
+                                className="p-1 hover:bg-red-500/20 rounded text-[#666] hover:text-red-400 transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
                         ))}
                       </div>
                     );
@@ -269,6 +323,79 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
           </div>
         )}
       </div>
+
+      {/* Rename Modal */}
+      {renameModal && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setRenameModal(null)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-white font-semibold mb-4">Rename conversation</h3>
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="New name..."
+              className="w-full bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white placeholder-[#666] outline-none focus:border-[#555] transition-colors mb-4"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleRename();
+                if (e.key === "Escape") setRenameModal(null);
+              }}
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRenameModal(null)}
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRename}
+                className="flex-1 bg-white hover:bg-[#e0e0e0] text-black py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Rename
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteModal && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setDeleteModal(null)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-white font-semibold mb-2">Delete conversation?</h3>
+            <p className="text-[#888] text-sm mb-6">
+              Are you sure you want to delete "{deleteModal.title}"? This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteModal(null)}
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
