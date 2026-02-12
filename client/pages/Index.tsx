@@ -155,7 +155,7 @@ export default function Index() {
             </div>
           ) : (
             // Chat View
-            <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 md:py-8 space-y-4 max-w-4xl mx-auto w-full">
+            <div className="px-4 md:px-8 py-6 md:py-8 space-y-4 max-w-4xl mx-auto w-full">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -196,15 +196,6 @@ export default function Index() {
               <div ref={messagesEndRef} />
             </div>
           )}
-        </div>
-
-        {/* Chat Input Footer */}
-        <div className="border-t border-[#1a1a1a] px-4 md:px-8 py-4 md:py-6 flex justify-center">
-          <ChatInput
-            ref={chatInputRef}
-            onSendMessage={handleSendMessage}
-            isLoading={isLoading}
-          />
         </div>
       </div>
     </div>
