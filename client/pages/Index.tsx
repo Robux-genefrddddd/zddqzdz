@@ -197,7 +197,7 @@ export default function Index() {
         </div>
 
         {/* Chat Input - Always at bottom */}
-        <div className="flex flex-col items-center gap-4 px-4 md:px-8 py-6 border-t border-[#1a1a1a] bg-black">
+        <div className="flex flex-col items-center gap-2 px-4 md:px-8 py-3 border-t border-[#1a1a1a] bg-black">
           <ChatInput
             ref={chatInputRef}
             onSendMessage={handleSendMessage}

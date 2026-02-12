@@ -171,10 +171,10 @@ export function Sidebar() {
 
         {/* History Section */}
         {!collapsed && (
-          <div className="pt-2 mt-2 border-t border-[#1a1a1a] flex flex-col flex-1">
+          <div className="pt-2 mt-2 border-t border-[#1a1a1a] flex flex-col flex-1 overflow-hidden">
             <button
               onClick={() => setShowHistory(!showHistory)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414] mx-3"
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414] mx-3 flex-shrink-0"
             >
               <Clock size={18} />
               <span className="font-medium">Historique</span>
@@ -188,7 +188,7 @@ export function Sidebar() {
 
             {/* History List - Scrollable */}
             {showHistory && (
-              <div className="flex-1 overflow-y-auto px-3 space-y-3">
+              <div className="flex-1 overflow-y-auto px-3 space-y-3 py-3">
                 {/* Hier */}
                 <div>
                   <div className="text-xs font-semibold text-[#555] px-2 py-1">
