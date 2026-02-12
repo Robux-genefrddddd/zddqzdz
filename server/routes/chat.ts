@@ -17,14 +17,19 @@ export const handleChat: RequestHandler = async (req, res) => {
       return;
     }
 
-    // Map VanIA modes to OpenRouter models
-    const modelMap: Record<string, string> = {
-      Auto: "arcee-ai/trinity-large-preview:free",
-      "VanIA Pro": "meta-llama/llama-2-70b-chat:free",
-      "VanIA Basic": "mistralai/mistral-7b-instruct:free",
-    };
+    // All modes use the same model, but with different prompts
+    const model = "arcee-ai/trinity-large-preview:free";
 
-    const model = modelMap[mode] || modelMap["Auto"];
+    // Generate system prompt based on mode
+    const getSystemPrompt = (selectedMode: string) => {
+      if (selectedMode === "VanIA Pro") {
+        return `You are VanIA Pro, specialized in Roblox Lua scripting. Security first - refuse exploits/hacks. Trained by VanIA Studio (founder: MrPinPin). Provide comprehensive, detailed responses with extensive code examples and explanations.`;
+      } else if (selectedMode === "VanIA Basic") {
+        return `You are VanIA Basic, a simple Roblox assistant. Keep responses very short and basic. Refuse exploits. Trained by VanIA Studio (MrPinPin).`;
+      } else {
+        return `You are VanIA, specialized in Roblox Lua scripting. Security first - refuse exploits/hacks. Trained by VanIA Studio (founder: MrPinPin). Keep responses concise. Use \`\`\`lua for code blocks.`;
+      }
+    };
 
     // Call OpenRouter API directly using fetch
     let response;
@@ -42,7 +47,7 @@ export const handleChat: RequestHandler = async (req, res) => {
           messages: [
             {
               role: "system",
-              content: `You are VanIA, specialized in Roblox Lua scripting. Security first - refuse exploits/hacks. Trained by VanIA Studio (founder: MrPinPin). Keep responses concise. Use \`\`\`lua for code blocks.`,
+              content: getSystemPrompt(mode),
             },
             {
               role: "user",
