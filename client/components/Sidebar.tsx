@@ -45,6 +45,8 @@ export function Sidebar() {
   const [showHistory, setShowHistory] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const checkMobile = () => {
@@ -72,6 +74,40 @@ export function Sidebar() {
 
   return (
     <>
+      {/* Search Modal */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Rechercher..."
+              className="w-full bg-[#0a0a0a] border border-[#333] rounded-full px-6 py-4 text-white placeholder-[#666] outline-none focus:border-[#555] transition-colors text-lg"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSearchOpen(false);
+                if (e.key === "Enter") {
+                  // Handle search
+                  console.log("Searching for:", searchQuery);
+                  setSearchOpen(false);
+                  setSearchQuery("");
+                }
+              }}
+            />
+            <div className="mt-4 text-[#666] text-sm">
+              <p>Appuyez sur <span className="text-[#999]">Entrée</span> pour rechercher ou <span className="text-[#999]">Échap</span> pour fermer</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile overlay */}
       {isMobile && mobileOpen && (
         <div
@@ -107,14 +143,15 @@ export function Sidebar() {
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-2">
           {navItems.map((item) => (
-            <button
-              key={item.label}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
-                item.active
-                  ? "bg-[#1a1a1a] text-white"
-                  : "text-[#8a8a8a] hover:text-white hover:bg-[#141414]"
-              }`}
-            >
+          <button
+            key={item.label}
+            onClick={() => item.label === "Rechercher" && setSearchOpen(true)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
+              item.active
+                ? "bg-[#1a1a1a] text-white"
+                : "text-[#8a8a8a] hover:text-white hover:bg-[#141414]"
+            }`}
+          >
               <item.icon size={20} />
               {!collapsed && (
                 <>
