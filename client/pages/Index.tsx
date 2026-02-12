@@ -174,9 +174,21 @@ export default function Index() {
           {showWelcome && messages.length === 0 ? (
             // Welcome Screen
             <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-6 md:py-8 relative">
-              {/* Logo and Title - Centered */}
+              {/* Logo - Centered */}
               <div className="flex-1 flex items-center justify-center">
                 <GrokLogo size="large" />
+              </div>
+
+              {/* Chat Input on Welcome Screen */}
+              <div className="flex flex-col items-center gap-3 w-full max-w-3xl mb-8">
+                <ChatInput
+                  ref={chatInputRef}
+                  onSendMessage={handleSendMessage}
+                  isLoading={isLoading}
+                />
+
+                {/* Action Buttons */}
+                <ActionButtons />
               </div>
 
               {/* Footer */}
@@ -225,17 +237,16 @@ export default function Index() {
           )}
         </div>
 
-        {/* Chat Input - Always at bottom */}
-        <div className="flex flex-col items-center gap-2 px-4 md:px-8 py-3 border-t border-[#1a1a1a] bg-black">
-          <ChatInput
-            ref={chatInputRef}
-            onSendMessage={handleSendMessage}
-            isLoading={isLoading}
-          />
-
-          {/* Action Buttons - Only show on welcome screen */}
-          {showWelcome && messages.length === 0 && <ActionButtons />}
-        </div>
+        {/* Chat Input - Only at bottom during chat */}
+        {!showWelcome || messages.length > 0 ? (
+          <div className="flex flex-col items-center gap-2 px-4 md:px-8 py-3 border-t border-[#1a1a1a] bg-black">
+            <ChatInput
+              ref={chatInputRef}
+              onSendMessage={handleSendMessage}
+              isLoading={isLoading}
+            />
+          </div>
+        ) : null}
       </div>
 
       {/* Error Modal */}
