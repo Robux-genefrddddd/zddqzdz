@@ -169,76 +169,58 @@ export function Sidebar() {
           ))}
         </nav>
 
-        {/* History Section - Scrollable */}
+        {/* History Section - Scrollable (Without collapse button) */}
         {!collapsed && (
           <div className="flex-1 overflow-y-auto border-t border-[#1a1a1a]">
-            <div className="p-3">
-              <button
-                onClick={() => setShowHistory(!showHistory)}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#8a8a8a] hover:text-white transition-colors rounded-xl hover:bg-[#141414]"
-              >
-                <Clock size={18} />
-                <span className="font-medium">Historique</span>
-                <ChevronRight
-                  size={16}
-                  className={`ml-auto transition-transform ${
-                    showHistory ? "rotate-90" : ""
-                  }`}
-                />
-              </button>
-
-              {showHistory && (
-                <div className="mt-2 space-y-3 px-2">
-                  {/* Hier */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      Hier
-                    </div>
-                    {historyItems.slice(0, 1).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Cette semaine */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      Cette semaine
-                    </div>
-                    {historyItems.slice(1, 8).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* February */}
-                  <div>
-                    <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                      February
-                    </div>
-                    {historyItems.slice(8).map((item) => (
-                      <button
-                        key={item.id}
-                        className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                      >
-                        {item.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors">
-                    Tout voir
-                  </button>
+            <div className="p-3 space-y-3">
+              {/* Hier */}
+              <div>
+                <div className="text-xs font-semibold text-[#555] px-2 py-1">
+                  Hier
                 </div>
-              )}
+                {historyItems.slice(0, 1).map((item) => (
+                  <button
+                    key={item.id}
+                    className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+
+              {/* Cette semaine */}
+              <div>
+                <div className="text-xs font-semibold text-[#555] px-2 py-1">
+                  Cette semaine
+                </div>
+                {historyItems.slice(1, 8).map((item) => (
+                  <button
+                    key={item.id}
+                    className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+
+              {/* February */}
+              <div>
+                <div className="text-xs font-semibold text-[#555] px-2 py-1">
+                  February
+                </div>
+                {historyItems.slice(8).map((item) => (
+                  <button
+                    key={item.id}
+                    className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+
+              <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors">
+                Tout voir
+              </button>
             </div>
           </div>
         )}
