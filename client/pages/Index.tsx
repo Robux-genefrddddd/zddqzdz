@@ -124,12 +124,21 @@ export default function Index() {
             // Welcome Screen
             <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-6 md:py-8 relative">
               {/* Logo and Title */}
-              <div className="mb-12 md:mb-16">
+              <div className="mb-8 md:mb-12">
                 <GrokLogo size="large" />
               </div>
 
-              {/* Action Buttons - Absolute positioned */}
-              <div className="absolute bottom-32 md:bottom-40 left-0 right-0 flex justify-center">
+              {/* Chat Input - Absolute positioned center */}
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                <ChatInput
+                  ref={chatInputRef}
+                  onSendMessage={handleSendMessage}
+                  isLoading={isLoading}
+                />
+              </div>
+
+              {/* Action Buttons - Absolute positioned bottom */}
+              <div className="absolute bottom-24 md:bottom-32 left-0 right-0 flex justify-center">
                 <ActionButtons />
               </div>
 
