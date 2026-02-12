@@ -5,9 +5,10 @@ interface MessageContentProps {
   content: string;
   isAssistant?: boolean;
   isTyping?: boolean;
+  onCopy?: () => void;
 }
 
-export function MessageContent({ content, isAssistant, isTyping }: MessageContentProps) {
+export function MessageContent({ content, isAssistant, isTyping, onCopy }: MessageContentProps) {
   const [copiedBlockId, setCopiedBlockId] = useState<string | null>(null);
 
   // Parse content to find code blocks
@@ -55,6 +56,7 @@ export function MessageContent({ content, isAssistant, isTyping }: MessageConten
   const handleCopy = (code: string, blockId: string) => {
     navigator.clipboard.writeText(code);
     setCopiedBlockId(blockId);
+    onCopy?.();
     setTimeout(() => setCopiedBlockId(null), 2000);
   };
 

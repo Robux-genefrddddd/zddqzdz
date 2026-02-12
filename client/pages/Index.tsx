@@ -4,6 +4,7 @@ import { GrokLogo, GrokIcon } from "@/components/GrokLogo";
 import { ChatInput } from "@/components/ChatInput";
 import { ActionButtons } from "@/components/ActionButtons";
 import { MessageContent } from "@/components/MessageContent";
+import { CopyNotification } from "@/components/CopyNotification";
 import { Lock } from "lucide-react";
 import { ChatResponse } from "@shared/api";
 import { Message, saveConversation, getConversationTitle, Conversation } from "@/lib/utils";
@@ -19,6 +20,7 @@ export default function Index() {
   const [lastMessageTime, setLastMessageTime] = useState(0);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const [showCopyNotification, setShowCopyNotification] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
 
@@ -319,6 +321,7 @@ export default function Index() {
                       content={msg.content}
                       isAssistant={msg.role === "assistant"}
                       isTyping={isLoading && msg.role === "assistant" && msg.id === messages[messages.length - 1]?.id}
+                      onCopy={() => setShowCopyNotification(true)}
                     />
                   </div>
                 </div>
@@ -339,6 +342,12 @@ export default function Index() {
           </div>
         ) : null}
       </div>
+
+      {/* Copy Notification */}
+      <CopyNotification
+        isVisible={showCopyNotification}
+        onHide={() => setShowCopyNotification(false)}
+      />
 
       {/* Error Modal */}
       {errorMessage && (
