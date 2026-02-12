@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Sidebar } from "@/components/Sidebar";
-import { GrokLogo } from "@/components/GrokLogo";
+import { GrokLogo, GrokIcon } from "@/components/GrokLogo";
 import { ChatInput } from "@/components/ChatInput";
 import { ActionButtons } from "@/components/ActionButtons";
 import { Lock } from "lucide-react";
@@ -157,10 +157,17 @@ export default function Index() {
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`flex ${
+                  className={`flex gap-3 ${
                     msg.role === "user" ? "justify-end" : "justify-start"
                   }`}
                 >
+                  {/* VanIA Logo - Only for assistant */}
+                  {msg.role === "assistant" && (
+                    <div className="flex-shrink-0 w-6 h-6 mt-1">
+                      <GrokIcon className="w-6 h-6 text-[#666]" />
+                    </div>
+                  )}
+
                   <div
                     className={`max-w-2xl px-4 py-3 rounded-3xl ${
                       msg.role === "user"
@@ -175,7 +182,10 @@ export default function Index() {
                 </div>
               ))}
               {isLoading && (
-                <div className="flex justify-start">
+                <div className="flex gap-3 justify-start">
+                  <div className="flex-shrink-0 w-6 h-6 mt-1">
+                    <GrokIcon className="w-6 h-6 text-[#666]" />
+                  </div>
                   <div className="bg-[#0a0a0a] text-[#888] px-4 py-3 rounded-3xl">
                     <div className="flex gap-2">
                       <div className="w-2 h-2 bg-[#666] rounded-full animate-bounce" />
