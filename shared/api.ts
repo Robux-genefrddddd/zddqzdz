@@ -10,3 +10,19 @@
 export interface DemoResponse {
   message: string;
 }
+
+/**
+ * Request type for /api/chat
+ */
+export interface ChatRequest {
+  message: string;
+  mode?: string;
+}
+
+/**
+ * Response type for /api/chat
+ */
+export interface ChatResponse {
+  response: string;
+  mode: string;
+}

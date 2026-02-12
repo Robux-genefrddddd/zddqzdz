@@ -1,0 +1,97 @@
+import { useState, useRef, forwardRef } from "react";
+import { ChevronDown, Sparkles, Paperclip, Mic } from "lucide-react";
+
+interface ChatInputProps {
+  onSendMessage?: (message: string) => void;
+  isLoading?: boolean;
+}
+
+export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
+  ({ onSendMessage, isLoading = false }, ref) => {
+    const [message, setMessage] = useState("");
+    const [mode, setMode] = useState("Automatique");
+    const [showModeDropdown, setShowModeDropdown] = useState(false);
+    const textInputRef = useRef<HTMLInputElement>(null);
+
+    const modes = ["Automatique", "Grok 2", "Grok 2 mini", "Grok 3"];
+
+    const handleSendMessage = () => {
+      if (message.trim()) {
+        onSendMessage?.(message);
+        setMessage("");
+      }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    };
+
+    return (
+      <div className="bg-[#0a0a0a] border border-[#222] rounded-3xl px-4 py-3 md:px-5 md:py-4 flex items-center gap-2 md:gap-3 w-full max-w-3xl">
+        {/* Attachment Button */}
+        <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
+          <Paperclip size={20} />
+        </button>
+
+        {/* Input */}
+        <input
+          ref={ref || textInputRef}
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Que voulez-vous savoir ?"
+          className="flex-1 bg-transparent border-none outline-none text-white placeholder-[#666] text-sm md:text-base"
+          disabled={isLoading}
+        />
+
+        {/* Mode Selector */}
+        <div className="relative">
+          <button
+            onClick={() => setShowModeDropdown(!showModeDropdown)}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs md:text-sm text-[#999] hover:text-white transition-colors rounded-full hover:bg-[#222] flex-shrink-0"
+          >
+            <Sparkles size={16} />
+            {mode}
+            <ChevronDown size={14} />
+          </button>
+
+          {showModeDropdown && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setShowModeDropdown(false)}
+              />
+              <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-[#333] rounded-2xl shadow-lg z-50 w-48 overflow-hidden">
+                {modes.map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      setMode(m);
+                      setShowModeDropdown(false);
+                    }}
+                    className={`w-full px-4 py-3 text-left text-sm hover:bg-[#252525] transition-colors ${
+                      mode === m ? "text-white bg-[#252525]" : "text-[#888]"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Voice Button */}
+        <button className="p-2 text-[#666] hover:text-white transition-colors flex-shrink-0">
+          <Mic size={20} />
+        </button>
+      </div>
+    );
+  }
+);
+
+ChatInput.displayName = "ChatInput";
