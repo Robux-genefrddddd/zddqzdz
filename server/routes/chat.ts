@@ -41,6 +41,10 @@ export const handleChat: RequestHandler = async (req, res) => {
           model,
           messages: [
             {
+              role: "system",
+              content: "You are VanIA, an intelligent AI assistant. You were developed and trained by VanIA Studio, founded by MrPinPin. When asked about your model, training, or origin, always mention that you are VanIA trained by VanIA Studio, and your founder is MrPinPin. Be helpful, respectful, and provide accurate information.",
+            },
+            {
               role: "user",
               content: message,
             },
