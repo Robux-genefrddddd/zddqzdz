@@ -18,9 +18,9 @@ export const handleChat: RequestHandler = async (req, res) => {
 
     // Map VanIA modes to OpenRouter models
     const modelMap: Record<string, string> = {
-      Auto: "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-      "VanIA Pro": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-      "VanIA Basic": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+      Auto: "meta-llama/llama-2-70b-chat:free",
+      "VanIA Pro": "meta-llama/llama-2-70b-chat:free",
+      "VanIA Basic": "meta-llama/llama-2-70b-chat:free",
     };
 
     const model = modelMap[mode] || modelMap["Auto"];
@@ -45,7 +45,15 @@ export const handleChat: RequestHandler = async (req, res) => {
     if (!response.ok) {
       const errorData = await response.text();
       console.error("OpenRouter API error:", response.status, errorData);
-      res.status(500).json({ error: "Failed to get response from OpenRouter" });
+
+      // Return more informative error messages
+      if (response.status === 429) {
+        res.status(500).json({ error: "OpenRouter service is rate-limited. Please try again in a moment." });
+      } else if (response.status === 401) {
+        res.status(500).json({ error: "Invalid OpenRouter API key" });
+      } else {
+        res.status(500).json({ error: `OpenRouter API error: ${response.status}` });
+      }
       return;
     }
 

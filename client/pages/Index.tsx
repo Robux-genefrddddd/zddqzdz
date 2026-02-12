@@ -70,8 +70,16 @@ export default function Index() {
         }),
       });
 
+      let errorMessage = "Sorry, I encountered an error. Please try again.";
+
       if (!response.ok) {
-        throw new Error("Failed to get response");
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          errorMessage = `Server error (${response.status}). Please try again.`;
+        }
+        throw new Error(errorMessage);
       }
 
       const data: ChatResponse = await response.json();
@@ -85,11 +93,12 @@ export default function Index() {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (error) {
       console.error("Error sending message:", error);
-      // Add error message
+
+      // Extract error message
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
+        content: error instanceof Error ? error.message : "Sorry, I encountered an error. Please try again.",
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
