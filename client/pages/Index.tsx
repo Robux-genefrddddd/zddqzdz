@@ -6,12 +6,7 @@ import { ActionButtons } from "@/components/ActionButtons";
 import { MessageContent } from "@/components/MessageContent";
 import { Lock } from "lucide-react";
 import { ChatResponse } from "@shared/api";
-
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-}
+import { Message, saveConversation, getConversationTitle, Conversation } from "@/lib/utils";
 
 export default function Index() {
   const [isPrivate, setIsPrivate] = useState(true);
@@ -20,6 +15,7 @@ export default function Index() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastMessageTime, setLastMessageTime] = useState(0);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,6 +23,20 @@ export default function Index() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Save conversation to localStorage
+  useEffect(() => {
+    if (currentConversationId && messages.length > 0) {
+      const conversation: Conversation = {
+        id: currentConversationId,
+        title: getConversationTitle(messages),
+        messages,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      saveConversation(conversation);
+    }
+  }, [messages, currentConversationId]);
 
   // Keyboard shortcut for Ctrl+K to focus input
   useEffect(() => {
@@ -44,6 +54,21 @@ export default function Index() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const startNewConversation = () => {
+    const newId = Date.now().toString();
+    setCurrentConversationId(newId);
+    setMessages([]);
+    setShowWelcome(true);
+    setErrorMessage(null);
+  };
+
+  const loadConversation = (conversation: Conversation) => {
+    setCurrentConversationId(conversation.id);
+    setMessages(conversation.messages);
+    setShowWelcome(false);
+    setErrorMessage(null);
+  };
+
   const handleSendMessage = async (userMessage: string, mode: string) => {
     if (!userMessage.trim()) return;
 
@@ -54,6 +79,11 @@ export default function Index() {
       return;
     }
     setLastMessageTime(now);
+
+    // Create new conversation if needed
+    if (!currentConversationId) {
+      setCurrentConversationId(Date.now().toString());
+    }
 
     // Hide welcome screen once user sends first message
     if (showWelcome) {
@@ -152,7 +182,11 @@ export default function Index() {
   return (
     <div className="flex h-screen bg-black text-white overflow-hidden">
       {/* Sidebar */}
-      <Sidebar />
+      <Sidebar
+        onLoadConversation={loadConversation}
+        onNewChat={startNewConversation}
+        currentConversationId={currentConversationId}
+      />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

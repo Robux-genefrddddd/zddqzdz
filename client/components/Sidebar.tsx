@@ -11,26 +11,15 @@ import {
   ChevronRight,
   Menu,
   X,
+  Plus,
 } from "lucide-react";
+import { Conversation, getConversations, formatDate } from "@/lib/utils";
 
-interface HistoryItem {
-  id: string;
-  title: string;
-  date: string;
+interface SidebarProps {
+  onLoadConversation: (conversation: Conversation) => void;
+  onNewChat: () => void;
+  currentConversationId: string | null;
 }
-
-const historyItems: HistoryItem[] = [
-  { id: "1", title: "Achat comptes Roblox veri...", date: "Hier" },
-  { id: "2", title: "L'affaire Epstein : ton avis ?", date: "Cette semaine" },
-  { id: "3", title: "L'affaire Epstein : faits et pr...", date: "Cette semaine" },
-  { id: "4", title: "Meilleur Cheat Lethal Comp...", date: "Cette semaine" },
-  { id: "5", title: "Nitro 1 an pas cher volé ou...", date: "Cette semaine" },
-  { id: "6", title: "Threaded Obfuscator Leaks...", date: "Cette semaine" },
-  { id: "7", title: "Vente accès ChatGPT Plus...", date: "Cette semaine" },
-  { id: "8", title: "Sea of Thieves 2025 : Clé...", date: "Cette semaine" },
-  { id: "9", title: "Fake Codite Premium Sideb...", date: "February" },
-  { id: "10", title: "Popular MySellAuth Cheat...", date: "February" },
-];
 
 const navItems = [
   { icon: Search, label: "Rechercher", shortcut: "Ctrl+K" },
@@ -40,13 +29,20 @@ const navItems = [
   { icon: FolderOpen, label: "Projets" },
 ];
 
-export function Sidebar() {
+export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [showHistory, setShowHistory] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+
+  // Load conversations from localStorage
+  useEffect(() => {
+    const saved = getConversations();
+    setConversations(saved);
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -142,6 +138,18 @@ export function Sidebar() {
 
         {/* Navigation - Static */}
         <nav className="p-3 space-y-2">
+          {!collapsed && (
+            <button
+              onClick={() => {
+                onNewChat();
+                setMobileOpen(false);
+              }}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white bg-[#1a1a1a] border border-[#333] hover:bg-[#252525] transition-colors"
+            >
+              <Plus size={20} />
+              <span className="text-sm font-medium">Nouvelle conversation</span>
+            </button>
+          )}
           {navItems.map((item) => (
           <button
             key={item.label}
@@ -187,56 +195,54 @@ export function Sidebar() {
             </button>
 
             {/* History List - Scrollable */}
-            {showHistory && (
+            {showHistory && conversations.length > 0 && (
               <div className="flex-1 overflow-y-auto px-3 space-y-3 py-3">
-                {/* Hier */}
-                <div>
-                  <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                    Hier
-                  </div>
-                  {historyItems.slice(0, 1).map((item) => (
-                    <button
-                      key={item.id}
-                      className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                    >
-                      {item.title}
-                    </button>
-                  ))}
-                </div>
+                {/* Group conversations by date */}
+                {(() => {
+                  const grouped: Record<string, Conversation[]> = {};
+                  conversations.forEach((conv) => {
+                    const date = formatDate(conv.updatedAt);
+                    if (!grouped[date]) grouped[date] = [];
+                    grouped[date].push(conv);
+                  });
 
-                {/* Cette semaine */}
-                <div>
-                  <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                    Cette semaine
-                  </div>
-                  {historyItems.slice(1, 8).map((item) => (
-                    <button
-                      key={item.id}
-                      className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                    >
-                      {item.title}
-                    </button>
-                  ))}
-                </div>
+                  const dateOrder = ["Aujourd'hui", "Hier", "Cette semaine", "Ce mois", "Plus tôt"];
+                  return dateOrder.map((date) => {
+                    if (!grouped[date] || grouped[date].length === 0) return null;
+                    return (
+                      <div key={date}>
+                        <div className="text-xs font-semibold text-[#555] px-2 py-1">
+                          {date}
+                        </div>
+                        {grouped[date].map((conv) => (
+                          <button
+                            key={conv.id}
+                            onClick={() => {
+                              onLoadConversation(conv);
+                              setMobileOpen(false);
+                            }}
+                            className={`w-full text-left text-xs p-2 rounded-lg transition-colors truncate ${
+                              currentConversationId === conv.id
+                                ? "bg-[#1a1a1a] text-white"
+                                : "text-[#888] hover:text-white hover:bg-[#141414]"
+                            }`}
+                          >
+                            {conv.title}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )}
 
-                {/* February */}
-                <div>
-                  <div className="text-xs font-semibold text-[#555] px-2 py-1">
-                    February
-                  </div>
-                  {historyItems.slice(8).map((item) => (
-                    <button
-                      key={item.id}
-                      className="w-full text-left text-xs text-[#888] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors truncate"
-                    >
-                      {item.title}
-                    </button>
-                  ))}
-                </div>
-
-                <button className="w-full text-left text-xs text-[#555] hover:text-white p-2 rounded-lg hover:bg-[#141414] transition-colors">
-                  Tout voir
-                </button>
+            {/* Empty state */}
+            {showHistory && conversations.length === 0 && (
+              <div className="flex-1 flex items-center justify-center px-4">
+                <p className="text-xs text-[#555] text-center">
+                  Aucune conversation. Créez-en une nouvelle!
+                </p>
               </div>
             )}
           </div>
