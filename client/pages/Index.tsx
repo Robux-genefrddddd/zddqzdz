@@ -138,21 +138,9 @@ export default function Index() {
                 <GrokLogo size="large" />
               </div>
 
-              {/* Chat Input - Bottom section */}
-              <div className="w-full max-w-3xl flex flex-col items-center gap-4 mb-6">
-                <ChatInput
-                  ref={chatInputRef}
-                  onSendMessage={handleSendMessage}
-                  isLoading={isLoading}
-                />
-
-                {/* Action Buttons - Below input */}
-                <ActionButtons />
-              </div>
-
               {/* Footer */}
               <div className="text-center text-xs md:text-sm text-[#666]">
-                By messaging Grok, you agree to our{" "}
+                By messaging VanIA, you agree to our{" "}
                 <a href="#" className="text-white hover:underline">
                   Terms
                 </a>{" "}
@@ -206,6 +194,18 @@ export default function Index() {
               <div ref={messagesEndRef} />
             </div>
           )}
+        </div>
+
+        {/* Chat Input - Always at bottom */}
+        <div className="flex flex-col items-center gap-4 px-4 md:px-8 py-6 border-t border-[#1a1a1a] bg-black">
+          <ChatInput
+            ref={chatInputRef}
+            onSendMessage={handleSendMessage}
+            isLoading={isLoading}
+          />
+
+          {/* Action Buttons - Only show on welcome screen */}
+          {showWelcome && messages.length === 0 && <ActionButtons />}
         </div>
       </div>
     </div>
