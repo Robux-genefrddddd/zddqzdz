@@ -123,27 +123,25 @@ export default function Index() {
           {showWelcome && messages.length === 0 ? (
             // Welcome Screen
             <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-6 md:py-8 relative">
-              {/* Logo and Title */}
-              <div className="mb-8 md:mb-12">
+              {/* Logo and Title - Centered */}
+              <div className="flex-1 flex items-center justify-center">
                 <GrokLogo size="large" />
               </div>
 
-              {/* Chat Input - Absolute positioned center */}
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+              {/* Chat Input - Bottom section */}
+              <div className="w-full max-w-3xl flex flex-col items-center gap-4 mb-6">
                 <ChatInput
                   ref={chatInputRef}
                   onSendMessage={handleSendMessage}
                   isLoading={isLoading}
                 />
-              </div>
 
-              {/* Action Buttons - Absolute positioned bottom */}
-              <div className="absolute bottom-24 md:bottom-32 left-0 right-0 flex justify-center">
+                {/* Action Buttons - Below input */}
                 <ActionButtons />
               </div>
 
               {/* Footer */}
-              <div className="absolute bottom-4 md:bottom-6 left-0 right-0 text-center text-xs md:text-sm text-[#666]">
+              <div className="text-center text-xs md:text-sm text-[#666]">
                 By messaging Grok, you agree to our{" "}
                 <a href="#" className="text-white hover:underline">
                   Terms
