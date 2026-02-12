@@ -9,11 +9,11 @@ interface ChatInputProps {
 export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
   ({ onSendMessage, isLoading = false }, ref) => {
     const [message, setMessage] = useState("");
-    const [mode, setMode] = useState("Automatique");
+    const [mode, setMode] = useState("Auto");
     const [showModeDropdown, setShowModeDropdown] = useState(false);
     const textInputRef = useRef<HTMLInputElement>(null);
 
-    const modes = ["Automatique", "Grok 2", "Grok 2 mini", "Grok 3"];
+    const modes = ["Auto", "VanIA Pro", "VanIA Basic"];
 
     const handleSendMessage = () => {
       if (message.trim()) {
