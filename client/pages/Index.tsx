@@ -47,9 +47,9 @@ export default function Index() {
   const handleSendMessage = async (userMessage: string, mode: string) => {
     if (!userMessage.trim()) return;
 
-    // Rate limiting: prevent spam (1 message per 1 second)
+    // Rate limiting: prevent spam (1 message per 2 seconds)
     const now = Date.now();
-    if (now - lastMessageTime < 1000) {
+    if (now - lastMessageTime < 2000) {
       setErrorMessage("Please wait a moment before sending another message.");
       return;
     }
@@ -99,12 +99,14 @@ export default function Index() {
           const errorData = await response.json();
           let rawError = errorData.error || errorMsg;
           // Hide technical details and OpenRouter references
-          if (rawError.includes("rate-limited")) {
-            errorMsg = "The AI service is busy. Please wait a moment and try again.";
-          } else if (rawError.includes("temporarily")) {
-            errorMsg = "Service temporarily unavailable. Please try again.";
+          if (rawError.includes("rate-limited") || rawError.includes("429")) {
+            errorMsg = "The AI service is currently busy. Please wait 10-15 seconds and try again.";
+          } else if (rawError.includes("temporarily") || rawError.includes("500")) {
+            errorMsg = "The service is temporarily unavailable. Please try again in a moment.";
+          } else if (rawError.includes("authentication") || rawError.includes("401")) {
+            errorMsg = "Service configuration error. Please try again later.";
           } else {
-            errorMsg = "Something went wrong. Please try again.";
+            errorMsg = "Unable to connect to the service. Please try again.";
           }
         } catch {
           errorMsg = "Connection error. Please try again.";
@@ -228,7 +230,11 @@ export default function Index() {
                         : "bg-[#0a0a0a] text-[#e0e0e0] border border-[#333]"
                     }`}
                   >
-                    <MessageContent content={msg.content} isAssistant={msg.role === "assistant"} />
+                    <MessageContent
+                      content={msg.content}
+                      isAssistant={msg.role === "assistant"}
+                      isTyping={isLoading && msg.role === "assistant" && msg.id === messages[messages.length - 1]?.id}
+                    />
                   </div>
                 </div>
               ))}

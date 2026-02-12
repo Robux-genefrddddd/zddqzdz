@@ -4,9 +4,10 @@ import { useState } from "react";
 interface MessageContentProps {
   content: string;
   isAssistant?: boolean;
+  isTyping?: boolean;
 }
 
-export function MessageContent({ content, isAssistant }: MessageContentProps) {
+export function MessageContent({ content, isAssistant, isTyping }: MessageContentProps) {
   const [copiedBlockId, setCopiedBlockId] = useState<string | null>(null);
 
   // Parse content to find code blocks
@@ -62,10 +63,13 @@ export function MessageContent({ content, isAssistant }: MessageContentProps) {
   return (
     <div className="space-y-3">
       {parts.map((part, idx) => {
+        const isLastPart = idx === parts.length - 1;
+
         if (part.type === "text") {
           return (
             <p key={idx} className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">
               {part.content}
+              {isTyping && isLastPart && <span className="typing-cursor" />}
             </p>
           );
         } else {
@@ -86,6 +90,7 @@ export function MessageContent({ content, isAssistant }: MessageContentProps) {
               <pre className="overflow-x-auto pr-12 mb-0">
                 <code className="text-xs md:text-sm text-[#e0e0e0] font-mono leading-relaxed">
                   {part.content}
+                  {isTyping && isLastPart && <span className="typing-cursor" />}
                 </code>
               </pre>
 
