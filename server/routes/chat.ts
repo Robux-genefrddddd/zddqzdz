@@ -1,5 +1,6 @@
 import { RequestHandler } from "express";
 import { ChatRequest, ChatResponse } from "@shared/api";
+import { OpenRouter } from "@openrouter/sdk";
 
 export const handleChat: RequestHandler = async (req, res) => {
   try {
@@ -16,58 +17,58 @@ export const handleChat: RequestHandler = async (req, res) => {
       return;
     }
 
+    const openrouter = new OpenRouter({
+      apiKey,
+    });
+
     // Map VanIA modes to OpenRouter models
     const modelMap: Record<string, string> = {
-      Auto: "meta-llama/llama-2-70b-chat:free",
-      "VanIA Pro": "meta-llama/llama-2-70b-chat:free",
-      "VanIA Basic": "meta-llama/llama-2-70b-chat:free",
+      Auto: "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+      "VanIA Pro": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+      "VanIA Basic": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
     };
 
     const model = modelMap[mode] || modelMap["Auto"];
 
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          {
-            role: "user",
-            content: message,
-          },
-        ],
-      }),
+    const stream = await openrouter.chat.send({
+      model,
+      messages: [
+        {
+          role: "user",
+          content: message,
+        },
+      ],
+      stream: true,
     });
 
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error("OpenRouter API error:", response.status, errorData);
-
-      // Return more informative error messages
-      if (response.status === 429) {
-        res.status(500).json({ error: "OpenRouter service is rate-limited. Please try again in a moment." });
-      } else if (response.status === 401) {
-        res.status(500).json({ error: "Invalid OpenRouter API key" });
-      } else {
-        res.status(500).json({ error: `OpenRouter API error: ${response.status}` });
+    let fullResponse = "";
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) {
+        fullResponse += content;
       }
-      return;
     }
 
-    const data = await response.json();
-    const aiResponse = data.choices[0]?.message?.content || "No response received";
-
     const result: ChatResponse = {
-      response: aiResponse,
+      response: fullResponse,
       mode,
     };
 
     res.json(result);
   } catch (error) {
     console.error("Chat error:", error);
-    res.status(500).json({ error: "Failed to process message" });
+
+    // Check for specific error types
+    if (error instanceof Error) {
+      if (error.message.includes("rate-limited") || error.message.includes("429")) {
+        res.status(500).json({ error: "OpenRouter service is rate-limited. Please try again in a moment." });
+      } else if (error.message.includes("401") || error.message.includes("Unauthorized")) {
+        res.status(500).json({ error: "Invalid OpenRouter API key" });
+      } else {
+        res.status(500).json({ error: error.message || "Failed to process message" });
+      }
+    } else {
+      res.status(500).json({ error: "Failed to process message" });
+    }
   }
 };
