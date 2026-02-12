@@ -38,15 +38,17 @@ export async function getConversations(): Promise<Conversation[]> {
 
     const q = query(
       collection(db, "conversations"),
-      where("userId", "==", user.uid),
-      orderBy("updatedAt", "desc")
+      where("userId", "==", user.uid)
     );
 
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((doc) => ({
+    const conversations = snapshot.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),
     } as Conversation));
+
+    // Sort by updatedAt descending on client side
+    return conversations.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   } catch (error) {
     console.error("Failed to get conversations:", error);
     return [];
@@ -89,8 +91,7 @@ export function subscribeToConversations(
 
     const q = query(
       collection(db, "conversations"),
-      where("userId", "==", user.uid),
-      orderBy("updatedAt", "desc")
+      where("userId", "==", user.uid)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -98,6 +99,10 @@ export function subscribeToConversations(
         id: doc.id,
         ...doc.data(),
       } as Conversation));
+
+      // Sort by updatedAt descending on client side
+      conversations.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
       callback(conversations);
     });
 
