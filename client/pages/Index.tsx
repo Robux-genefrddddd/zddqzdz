@@ -271,6 +271,7 @@ export default function Index() {
                     ref={chatInputRef}
                     onSendMessage={handleSendMessage}
                     isLoading={isLoading}
+                    onModeChange={startNewConversation}
                   />
 
                   {/* Action Buttons */}
@@ -338,6 +339,7 @@ export default function Index() {
               ref={chatInputRef}
               onSendMessage={handleSendMessage}
               isLoading={isLoading}
+              onModeChange={startNewConversation}
             />
           </div>
         ) : null}

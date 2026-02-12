@@ -4,10 +4,11 @@ import { ChevronDown, Sparkles, Paperclip, Mic, Send } from "lucide-react";
 interface ChatInputProps {
   onSendMessage?: (message: string, mode: string) => void;
   isLoading?: boolean;
+  onModeChange?: (mode: string) => void;
 }
 
 export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
-  ({ onSendMessage, isLoading = false }, ref) => {
+  ({ onSendMessage, isLoading = false, onModeChange }, ref) => {
     const [message, setMessage] = useState("");
     const [mode, setMode] = useState("Auto");
     const [showModeDropdown, setShowModeDropdown] = useState(false);
@@ -70,7 +71,10 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
                   <button
                     key={m}
                     onClick={() => {
-                      setMode(m);
+                      if (mode !== m) {
+                        setMode(m);
+                        onModeChange?.(m);
+                      }
                       setShowModeDropdown(false);
                     }}
                     className={`w-full px-4 py-2 text-left text-xs hover:bg-[#252525] transition-colors ${
