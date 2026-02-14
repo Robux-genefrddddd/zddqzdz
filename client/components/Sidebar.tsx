@@ -109,11 +109,11 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
       {/* Search Modal */}
       {searchOpen && (
         <div
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center"
+          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center animate-backdrop-fade-in"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 p-6"
+            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 p-6 animate-modal-slide-up shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <input
@@ -327,11 +327,11 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
       {/* Rename Modal */}
       {renameModal && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-backdrop-fade-in"
           onClick={() => setRenameModal(null)}
         >
           <div
-            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm animate-modal-slide-up shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-white font-semibold mb-4">Rename conversation</h3>
@@ -350,13 +350,13 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
             <div className="flex gap-3">
               <button
                 onClick={() => setRenameModal(null)}
-                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRename}
-                className="flex-1 bg-white hover:bg-[#e0e0e0] text-black py-2 rounded-lg transition-colors text-sm font-medium"
+                className="flex-1 bg-white hover:bg-[#e0e0e0] text-black py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
               >
                 Rename
               </button>
@@ -368,11 +368,11 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
       {/* Delete Modal */}
       {deleteModal && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-backdrop-fade-in"
           onClick={() => setDeleteModal(null)}
         >
           <div
-            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm"
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm animate-modal-slide-up shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-white font-semibold mb-2">Delete conversation?</h3>
@@ -382,13 +382,13 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteModal(null)}
-                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-colors text-sm font-medium"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
               >
                 Delete
               </button>

@@ -353,13 +353,13 @@ export default function Index() {
 
       {/* Error Modal */}
       {errorMessage && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 max-w-sm w-full">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-backdrop-fade-in">
+          <div className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 max-w-sm w-full animate-modal-slide-up shadow-2xl">
             <h3 className="text-white font-semibold mb-3">Oops!</h3>
             <p className="text-[#e0e0e0] text-sm mb-6">{errorMessage}</p>
             <button
               onClick={() => setErrorMessage(null)}
-              className="w-full bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              className="w-full bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
             >
               Dismiss
             </button>

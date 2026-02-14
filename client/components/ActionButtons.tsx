@@ -30,7 +30,7 @@ export function ActionButtons() {
         <button
           key={idx}
           onClick={button.onClick}
-          className="flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 rounded-full border border-[#333] bg-[#0a0a0a] hover:bg-[#1a1a1a] transition-all duration-200 hover:border-[#555]"
+          className="flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 rounded-full border border-[#333] bg-[#0a0a0a] hover:bg-[#1a1a1a] transition-all duration-200 hover:border-[#555] hover:shadow-md hover:scale-105 active:scale-95"
         >
           <div className="text-lg md:text-xl">{button.icon}</div>
           <span className="text-xs md:text-sm text-[#999] font-medium whitespace-nowrap">
