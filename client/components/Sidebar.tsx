@@ -15,7 +15,7 @@ import {
   Folder,
   FolderPlus,
 } from "lucide-react";
-import { Conversation, subscribeToConversations, formatDate, deleteConversation, saveConversation } from "@/lib/utils";
+import { Conversation, Folder, subscribeToConversations, subscribeToFolders, formatDate, deleteConversation, saveConversation, saveFolders } from "@/lib/utils";
 import { auth } from "@/lib/firebase";
 
 interface SidebarProps {
@@ -41,10 +41,18 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
   const [renameModal, setRenameModal] = useState<{ id: string; title: string } | null>(null);
   const [deleteModal, setDeleteModal] = useState<{ id: string; title: string } | null>(null);
   const [newTitle, setNewTitle] = useState("");
-  const [folders, setFolders] = useState<{ name: string; conversationIds: string[] }[]>([]);
+  const [folders, setFolders] = useState<Folder[]>([]);
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [createFolderModal, setCreateFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
+  const [isAuthReady, setIsAuthReady] = useState(false);
+
+  // Initialize auth state
+  useEffect(() => {
+    if (auth.currentUser) {
+      setIsAuthReady(true);
+    }
+  }, []);
 
   // Subscribe to conversations from Firestore
   useEffect(() => {
@@ -55,6 +63,19 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
 
     const unsubscribe = subscribeToConversations((convs) => {
       setConversations(convs);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Subscribe to folders from Firestore
+  useEffect(() => {
+    if (!auth.currentUser) {
+      return;
+    }
+
+    const unsubscribe = subscribeToFolders((foldersData) => {
+      setFolders(foldersData);
     });
 
     return () => unsubscribe();
@@ -99,20 +120,28 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
     setNewFolderName("");
   };
 
-  const handleConfirmCreateFolder = () => {
+  const handleConfirmCreateFolder = async () => {
     if (newFolderName.trim()) {
-      setFolders([...folders, { name: newFolderName.trim(), conversationIds: [] }]);
+      const newFolder: Folder = {
+        id: Date.now().toString(),
+        name: newFolderName.trim(),
+        conversationIds: [],
+        createdAt: Date.now(),
+      };
+      const updatedFolders = [...folders, newFolder];
+      setFolders(updatedFolders);
+      await saveFolders(updatedFolders);
       setCreateFolderModal(false);
       setNewFolderName("");
     }
   };
 
-  const toggleFolderExpand = (folderName: string) => {
+  const toggleFolderExpand = (folderId: string) => {
     const newExpanded = new Set(expandedFolders);
-    if (newExpanded.has(folderName)) {
-      newExpanded.delete(folderName);
+    if (newExpanded.has(folderId)) {
+      newExpanded.delete(folderId);
     } else {
-      newExpanded.add(folderName);
+      newExpanded.add(folderId);
     }
     setExpandedFolders(newExpanded);
   };
@@ -316,27 +345,27 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
             </div>
 
             {/* History List - Scrollable */}
-            {showHistory && conversations.length > 0 && (
+            {showHistory && (conversations.length > 0 || folders.length > 0) && (
               <div className="flex-1 overflow-y-auto px-2 space-y-2 py-3">
                 {/* Folders Section */}
                 {folders.length > 0 && (
                   <div className="space-y-2">
                     {folders.map((folder) => (
-                      <div key={folder.name}>
+                      <div key={folder.id}>
                         <button
-                          onClick={() => toggleFolderExpand(folder.name)}
+                          onClick={() => toggleFolderExpand(folder.id)}
                           className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-[#888] hover:text-white hover:bg-[#141414] rounded-lg transition-colors"
                         >
                           <ChevronRight
                             size={14}
                             className={`transition-transform ${
-                              expandedFolders.has(folder.name) ? "rotate-90" : ""
+                              expandedFolders.has(folder.id) ? "rotate-90" : ""
                             }`}
                           />
                           <Folder size={14} />
                           <span className="font-medium">{folder.name}</span>
                         </button>
-                        {expandedFolders.has(folder.name) && (
+                        {expandedFolders.has(folder.id) && (
                           <div className="ml-4 space-y-1">
                             {folder.conversationIds.map((convId) => {
                               const conv = conversations.find((c) => c.id === convId);
@@ -456,7 +485,7 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
             )}
 
             {/* Empty state */}
-            {showHistory && conversations.length === 0 && (
+            {showHistory && conversations.length === 0 && folders.length === 0 && (
               <div className="flex-1 flex items-center justify-center px-4">
                 <p className="text-xs text-[#555] text-center">
                   Aucune conversation. Créez-en une nouvelle!
