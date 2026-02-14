@@ -306,7 +306,7 @@ export default function Index() {
                 >
                   {/* VanIA Logo - Only for assistant */}
                   {msg.role === "assistant" && (
-                    <div className="flex-shrink-0 w-6 h-6 mt-1">
+                    <div className="flex-shrink-0 w-6 h-6 mt-1 border border-white rounded-full">
                       <GrokIcon className="w-6 h-6 text-[#666]" />
                     </div>
                   )}
