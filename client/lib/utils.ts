@@ -31,6 +31,13 @@ export interface Conversation {
   updatedAt: number;
 }
 
+export interface Folder {
+  id: string;
+  name: string;
+  conversationIds: string[];
+  createdAt: number;
+}
+
 export async function getConversations(): Promise<Conversation[]> {
   try {
     const user = auth.currentUser;
@@ -120,6 +127,46 @@ export function getConversationTitle(messages: Message[]): string {
     return firstUserMsg.content.substring(0, 50).trim() + (firstUserMsg.content.length > 50 ? "..." : "");
   }
   return "New Conversation";
+}
+
+export async function saveFolders(folders: Folder[]): Promise<void> {
+  try {
+    const user = auth.currentUser;
+    if (!user) throw new Error("User not authenticated");
+
+    const foldersRef = doc(db, "userFolders", user.uid);
+    await setDoc(foldersRef, {
+      folders,
+      userId: user.uid,
+      updatedAt: Date.now(),
+    });
+  } catch (error) {
+    console.error("Failed to save folders:", error);
+  }
+}
+
+export function subscribeToFolders(
+  callback: (folders: Folder[]) => void
+): () => void {
+  try {
+    const user = auth.currentUser;
+    if (!user) return () => {};
+
+    const folderRef = doc(db, "userFolders", user.uid);
+    const unsubscribe = onSnapshot(folderRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        callback(data.folders || []);
+      } else {
+        callback([]);
+      }
+    });
+
+    return unsubscribe;
+  } catch (error) {
+    console.error("Failed to subscribe to folders:", error);
+    return () => {};
+  }
 }
 
 export function formatDate(timestamp: number): string {

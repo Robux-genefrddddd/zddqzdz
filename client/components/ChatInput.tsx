@@ -33,7 +33,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
     return (
       <div className="bg-[#0a0a0a] border border-[#222] rounded-full px-3 py-2 md:px-4 md:py-2.5 flex items-center gap-1.5 md:gap-2 w-full max-w-3xl">
         {/* Attachment Button */}
-        <button className="p-1.5 text-[#666] hover:text-white transition-colors flex-shrink-0">
+        <button className="p-1.5 text-[#666] hover:text-white transition-all duration-150 flex-shrink-0 hover:scale-110 active:scale-95 rounded-lg hover:bg-[#1a1a1a]">
           <Paperclip size={16} />
         </button>
 
@@ -53,7 +53,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         <div className="relative">
           <button
             onClick={() => setShowModeDropdown(!showModeDropdown)}
-            className="flex items-center gap-1 px-2 py-1 text-xs text-[#999] hover:text-white transition-colors rounded-full hover:bg-[#222] flex-shrink-0"
+            className="flex items-center gap-1 px-2 py-1 text-xs text-[#999] hover:text-white transition-all duration-150 rounded-full hover:bg-[#222] flex-shrink-0 active:scale-95"
           >
             <Sparkles size={14} />
             {mode}
@@ -66,7 +66,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
                 className="fixed inset-0 z-40"
                 onClick={() => setShowModeDropdown(false)}
               />
-              <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-[#333] rounded-3xl shadow-lg z-50 w-48 overflow-hidden">
+              <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-[#333] rounded-3xl shadow-2xl z-50 w-48 overflow-hidden animate-modal-slide-up">
                 {modes.map((m) => (
                   <button
                     key={m}
@@ -77,8 +77,8 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
                       }
                       setShowModeDropdown(false);
                     }}
-                    className={`w-full px-4 py-2 text-left text-xs hover:bg-[#252525] transition-colors ${
-                      mode === m ? "text-white bg-[#252525]" : "text-[#888]"
+                    className={`w-full px-4 py-2 text-left text-xs transition-all duration-150 ${
+                      mode === m ? "text-white bg-[#252525]" : "text-[#888] hover:text-white hover:bg-[#1a1a1a]"
                     }`}
                   >
                     {m}
@@ -90,7 +90,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         </div>
 
         {/* Voice Button */}
-        <button className="p-1.5 text-[#666] hover:text-white transition-colors flex-shrink-0">
+        <button className="p-1.5 text-[#666] hover:text-white transition-all duration-150 flex-shrink-0 hover:scale-110 active:scale-95 rounded-lg hover:bg-[#1a1a1a]">
           <Mic size={16} />
         </button>
 
@@ -98,7 +98,7 @@ export const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(
         <button
           onClick={handleSendMessage}
           disabled={isLoading || !message.trim()}
-          className="p-1.5 text-[#666] hover:text-white disabled:text-[#444] disabled:cursor-not-allowed transition-colors flex-shrink-0"
+          className="p-1.5 text-[#666] hover:text-white disabled:text-[#444] disabled:cursor-not-allowed transition-all duration-150 flex-shrink-0 hover:scale-110 active:scale-95 rounded-lg hover:bg-[#1a1a1a] disabled:hover:bg-transparent disabled:hover:scale-100"
         >
           <Send size={16} />
         </button>

@@ -238,7 +238,7 @@ export default function Index() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-end px-4 md:px-8 py-4">
+        <div className="flex items-center justify-end px-4 md:px-8 py-3 flex-shrink-0">
           <button
             onClick={() => setIsPrivate(!isPrivate)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
@@ -306,7 +306,7 @@ export default function Index() {
                 >
                   {/* VanIA Logo - Only for assistant */}
                   {msg.role === "assistant" && (
-                    <div className="flex-shrink-0 w-6 h-6 mt-1">
+                    <div className="flex-shrink-0 w-6 h-6 mt-1 border border-white rounded-full">
                       <GrokIcon className="w-6 h-6 text-[#666]" />
                     </div>
                   )}
@@ -353,13 +353,13 @@ export default function Index() {
 
       {/* Error Modal */}
       {errorMessage && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 max-w-sm w-full">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-backdrop-fade-in">
+          <div className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 max-w-sm w-full animate-modal-slide-up shadow-2xl">
             <h3 className="text-white font-semibold mb-3">Oops!</h3>
             <p className="text-[#e0e0e0] text-sm mb-6">{errorMessage}</p>
             <button
               onClick={() => setErrorMessage(null)}
-              className="w-full bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-colors text-sm font-medium"
+              className="w-full bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
             >
               Dismiss
             </button>
