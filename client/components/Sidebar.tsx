@@ -109,11 +109,11 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
       {/* Search Modal */}
       {searchOpen && (
         <div
-          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-start justify-center pt-20 animate-backdrop-fade-in"
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center animate-backdrop-fade-in"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 animate-modal-slide-up shadow-2xl overflow-hidden"
+            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 max-h-96 animate-modal-slide-up shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Search Bar */}
