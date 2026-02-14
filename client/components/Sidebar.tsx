@@ -43,6 +43,8 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
   const [newTitle, setNewTitle] = useState("");
   const [folders, setFolders] = useState<{ name: string; conversationIds: string[] }[]>([]);
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
+  const [createFolderModal, setCreateFolderModal] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
 
   // Subscribe to conversations from Firestore
   useEffect(() => {
@@ -93,9 +95,15 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
   };
 
   const handleCreateFolder = () => {
-    const folderName = prompt("Nom du dossier:");
-    if (folderName && folderName.trim()) {
-      setFolders([...folders, { name: folderName.trim(), conversationIds: [] }]);
+    setCreateFolderModal(true);
+    setNewFolderName("");
+  };
+
+  const handleConfirmCreateFolder = () => {
+    if (newFolderName.trim()) {
+      setFolders([...folders, { name: newFolderName.trim(), conversationIds: [] }]);
+      setCreateFolderModal(false);
+      setNewFolderName("");
     }
   };
 
@@ -538,6 +546,47 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
                 className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
               >
                 Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Folder Modal */}
+      {createFolderModal && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-backdrop-fade-in"
+          onClick={() => setCreateFolderModal(false)}
+        >
+          <div
+            className="bg-[#1a1a1a] border border-[#333] rounded-2xl p-6 w-full max-w-sm animate-modal-slide-up shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-white font-semibold mb-4">Créer un dossier</h3>
+            <input
+              type="text"
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              placeholder="Nom du dossier..."
+              className="w-full bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white placeholder-[#666] outline-none focus:border-[#555] transition-colors mb-4"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleConfirmCreateFolder();
+                if (e.key === "Escape") setCreateFolderModal(false);
+              }}
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => setCreateFolderModal(false)}
+                className="flex-1 bg-[#333] hover:bg-[#444] text-white py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleConfirmCreateFolder}
+                className="flex-1 bg-white hover:bg-[#e0e0e0] text-black py-2 rounded-lg transition-all duration-200 hover:shadow-lg text-sm font-medium active:scale-95"
+              >
+                Créer
               </button>
             </div>
           </div>
