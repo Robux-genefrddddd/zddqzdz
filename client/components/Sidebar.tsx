@@ -109,33 +109,82 @@ export function Sidebar({ onLoadConversation, onNewChat, currentConversationId }
       {/* Search Modal */}
       {searchOpen && (
         <div
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center animate-backdrop-fade-in"
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-start justify-center pt-20 animate-backdrop-fade-in"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 p-6 animate-modal-slide-up shadow-2xl"
+            className="bg-[#1a1a1a] border border-[#333] rounded-3xl w-full max-w-2xl mx-4 animate-modal-slide-up shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher..."
-              className="w-full bg-[#0a0a0a] border border-[#333] rounded-full px-6 py-4 text-white placeholder-[#666] outline-none focus:border-[#555] transition-colors text-lg"
-              autoFocus
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setSearchOpen(false);
-                if (e.key === "Enter") {
-                  // Handle search
-                  console.log("Searching for:", searchQuery);
-                  setSearchOpen(false);
-                  setSearchQuery("");
-                }
-              }}
-            />
-            <div className="mt-4 text-[#666] text-sm">
-              <p>Appuyez sur <span className="text-[#999]">Entrée</span> pour rechercher ou <span className="text-[#999]">Échap</span> pour fermer</p>
+            {/* Search Bar */}
+            <div className="flex items-center gap-3 px-6 py-4 border-b border-[#333]">
+              <Search size={20} className="text-[#666] flex-shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher dans l'historique..."
+                className="flex-1 bg-transparent border-none outline-none text-white placeholder-[#666] text-base"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearchOpen(false);
+                }}
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="p-1 text-[#666] hover:text-white transition-colors rounded-lg hover:bg-[#252525]"
+                >
+                  <X size={16} />
+                </button>
+              )}
             </div>
+
+            {/* Search Results */}
+            {searchQuery.trim() ? (
+              <div className="max-h-96 overflow-y-auto">
+                {(() => {
+                  const filtered = conversations.filter((conv) =>
+                    conv.title.toLowerCase().includes(searchQuery.toLowerCase())
+                  );
+
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="flex items-center justify-center py-12 px-6">
+                        <p className="text-[#666] text-sm">Aucun résultat trouvé</p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="py-3">
+                      {filtered.map((conv) => (
+                        <button
+                          key={conv.id}
+                          onClick={() => {
+                            onLoadConversation(conv);
+                            setSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="w-full px-6 py-3 text-left hover:bg-[#252525] transition-colors border-b border-[#1a1a1a] last:border-b-0 flex flex-col gap-1"
+                        >
+                          <p className="text-white text-sm font-medium truncate">
+                            {conv.title}
+                          </p>
+                          <p className="text-[#666] text-xs">
+                            {formatDate(conv.updatedAt)}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : (
+              <div className="py-8 px-6 text-center">
+                <p className="text-[#666] text-sm">Tapez pour rechercher dans vos conversations</p>
+              </div>
+            )}
           </div>
         </div>
       )}
